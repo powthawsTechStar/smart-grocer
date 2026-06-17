@@ -1,0 +1,3679 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Grocery Manager v2 | சமார்ட் மளிகை மேலாளர்</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS Variables ===== */
+    :root {
+      --green: #16A34A;
+      --green-light: #DCFCE7;
+      --green-dark: #15803D;
+      --orange: #F97316;
+      --orange-light: #FFF7ED;
+      --red: #DC2626;
+      --red-light: #FEE2E2;
+      --yellow: #EAB308;
+      --yellow-light: #FEF9C3;
+      --purple: #8B5CF6;
+      --purple-light: #EDE9FE;
+      --blue: #3B82F6;
+      --blue-light: #EFF6FF;
+      --bg: #F0F4F0;
+      --card: #FFFFFF;
+      --text: #1A2E1A;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --shadow: 0 2px 12px rgba(22, 163, 74, 0.10);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    body.dark {
+      --bg: #0f1a0f;
+      --card: #1a2e1a;
+      --text: #e8f5e8;
+      --text-muted: #9aad9a;
+      --border: #2d4a2d;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      --green-light: #1a3a1a;
+      --orange-light: #2a1a0a;
+      --red-light: #2a0a0a;
+      --yellow-light: #2a2a0a;
+      --purple-light: #1a1a2a;
+      --blue-light: #0a1a2a;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Noto Sans Tamil', 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px;
+      max-width: 430px;
+      margin: 0 auto;
+      position: relative;
+      transition: background .3s, color .3s;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: linear-gradient(135deg, var(--green) 70%, var(--green-dark) 100%);
+      color: white;
+      padding: 20px 18px 28px;
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 4px 18px rgba(22, 163, 74, 0.18);
+      position: relative;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-logo .emoji {
+      font-size: 28px;
+    }
+    .header-logo .title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .header-logo .subtitle {
+      font-size: 11px;
+      opacity: .82;
+      font-weight: 400;
+    }
+    .header-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .hdr-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: white;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: background .2s;
+    }
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.30);
+    }
+    .welcome-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .welcome-text {
+      font-size: 13px;
+      opacity: .88;
+    }
+    .welcome-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* ===== SEARCH ===== */
+    .search-bar {
+      padding: 12px 14px 0;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px 11px 40px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s;
+      box-shadow: var(--shadow);
+    }
+    .search-input:focus {
+      border-color: var(--green);
+    }
+    .search-icon {
+      position: absolute;
+      left: 26px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+      margin-top: 6px;
+    }
+    .search-results {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      margin: 4px 14px 0;
+      box-shadow: var(--shadow);
+      display: none;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 50;
+      position: relative;
+    }
+    .search-result-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+    .search-result-item:hover {
+      background: var(--green-light);
+    }
+    .search-cat-tag {
+      font-size: 10px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      border-radius: 6px;
+      padding: 2px 6px;
+    }
+
+    /* ===== STAT CARDS ===== */
+    .stat-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 14px;
+      margin-top: -22px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-top: 3px solid var(--green);
+    }
+    .stat-card.orange {
+      border-top-color: var(--orange);
+    }
+    .stat-card.red {
+      border-top-color: var(--red);
+    }
+    .stat-card.yellow {
+      border-top-color: var(--yellow);
+    }
+    .stat-card.purple {
+      border-top-color: var(--purple);
+    }
+    .stat-card.blue {
+      border-top-color: var(--blue);
+    }
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+      letter-spacing: .3px;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .stat-icon {
+      font-size: 20px;
+      margin-bottom: 1px;
+    }
+
+    /* ===== SECTION ===== */
+    .section {
+      padding: 14px 14px 0;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    body.dark .section-title {
+      color: #4ade80;
+    }
+    .section-title .badge {
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 10px;
+      border-radius: 10px;
+      padding: 2px 8px;
+      font-weight: 700;
+    }
+
+    /* ===== CATEGORY FILTER ===== */
+    .cat-filter {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cat-filter::-webkit-scrollbar {
+      display: none;
+    }
+    .cat-chip {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 20px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: all .15s;
+      flex-shrink: 0;
+    }
+    .cat-chip.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+    }
+    .cat-chip:hover:not(.active) {
+      background: var(--green-light);
+      border-color: var(--green);
+      color: var(--green-dark);
+    }
+
+    /* ===== ALERTS ===== */
+    .alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .alert-item {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.06);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .alert-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .alert-dot.red {
+      background: var(--red);
+    }
+    .alert-dot.orange {
+      background: var(--orange);
+    }
+    .alert-dot.green {
+      background: var(--green);
+    }
+    .alert-dot.purple {
+      background: var(--purple);
+    }
+    .alert-text {
+      flex: 1;
+    }
+    .alert-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* ===== QUICK ACTIONS ===== */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .quick-btn {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 14px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      transition: all .15s;
+    }
+    .quick-btn:hover {
+      border-color: var(--green);
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+    .quick-btn .qb-icon {
+      font-size: 26px;
+    }
+
+    /* ===== FAB ===== */
+    .fab {
+      position: fixed;
+      bottom: 86px;
+      right: calc(50% - 215px + 14px);
+      background: var(--orange);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(249, 115, 22, 0.38);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 100;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(249, 115, 22, 0.45);
+    }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      z-index: 200;
+      box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.08);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 9px 0 7px;
+      cursor: pointer;
+      gap: 3px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      transition: color .15s;
+      color: var(--text-muted);
+      font-size: 9px;
+      font-weight: 500;
+    }
+    .nav-item .nav-icon {
+      font-size: 20px;
+    }
+    .nav-item.active {
+      color: var(--green);
+    }
+
+    /* ===== PAGES ===== */
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+    }
+
+    /* ===== VIEW TOGGLE ===== */
+    .view-toggle {
+      display: flex;
+      background: var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+    .vt-btn {
+      flex: 1;
+      padding: 7px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .15s;
+      color: var(--text-muted);
+    }
+    .vt-btn.active {
+      background: var(--card);
+      color: var(--green);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* ===== SHOPPING LIST ===== */
+    .shopping-actions {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-outline {
+      background: var(--card);
+      border: 1.5px solid var(--green);
+      color: var(--green);
+      border-radius: var(--radius-sm);
+      padding: 9px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background .15s;
+      flex: 1;
+      min-width: 0;
+    }
+    .btn-outline:hover {
+      background: var(--green-light);
+    }
+    .shopping-item {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.06);
+      transition: opacity .2s;
+    }
+    .shopping-item.done {
+      opacity: .5;
+    }
+    .shopping-item.done .item-name {
+      text-decoration: line-through;
+    }
+    .check-box {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--green);
+      border-radius: 6px;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s;
+    }
+    .check-box.checked {
+      background: var(--green);
+    }
+    .check-box.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .item-info {
+      flex: 1;
+    }
+    .item-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .item-qty {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .item-price {
+      font-size: 12px;
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+    .item-tag {
+      font-size: 10px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-weight: 600;
+    }
+    .item-tag.orange {
+      background: var(--orange-light);
+      color: var(--orange);
+    }
+    .item-tag.purple {
+      background: var(--purple-light);
+      color: var(--purple);
+    }
+    .item-tag.blue {
+      background: var(--blue-light);
+      color: var(--blue);
+    }
+    .item-del {
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      opacity: .5;
+      padding: 2px 4px;
+    }
+    .item-del:hover {
+      opacity: 1;
+    }
+
+    /* ===== REGISTER VIEW ===== */
+    .register-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .register-table th {
+      background: var(--green);
+      color: white;
+      padding: 10px 8px;
+      text-align: left;
+      font-size: 12px;
+    }
+    .register-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .register-table tr:last-child td {
+      border-bottom: none;
+    }
+    .register-table tr:nth-child(even) td {
+      background: var(--bg);
+    }
+    .reg-check {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--green);
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .reg-check.checked {
+      background: var(--green);
+    }
+    .reg-check.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 11px;
+    }
+    .register-wrap {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .register-header {
+      background: var(--green-dark);
+      color: white;
+      padding: 14px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .register-footer {
+      background: var(--green-light);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* ===== INVENTORY ===== */
+    .inv-category {
+      margin-bottom: 18px;
+    }
+    .inv-cat-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .inv-cat-title span {
+      font-size: 12px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      border-radius: 8px;
+      padding: 2px 8px;
+    }
+    .inv-item {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      margin-bottom: 7px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+    }
+    .inv-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .inv-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .inv-details {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .inv-details span {
+      font-weight: 600;
+      color: var(--text);
+    }
+    .inv-pct {
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .inv-pct.low {
+      color: var(--red);
+    }
+    .inv-pct.mid {
+      color: var(--yellow);
+    }
+    .inv-pct.high {
+      color: var(--green);
+    }
+    .progress-bar {
+      height: 7px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width .5s;
+    }
+    .progress-fill.low {
+      background: var(--red);
+    }
+    .progress-fill.mid {
+      background: var(--yellow);
+    }
+    .progress-fill.high {
+      background: var(--green);
+    }
+    .inv-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .inv-btn {
+      flex: 1;
+      background: var(--green-light);
+      color: var(--green-dark);
+      border: none;
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .inv-btn:hover {
+      background: var(--green);
+      color: white;
+    }
+    .inv-btn.red {
+      background: var(--red-light);
+      color: var(--red);
+    }
+    .inv-btn.red:hover {
+      background: var(--red);
+      color: white;
+    }
+
+    /* ===== STOCK MODAL ===== */
+    .stock-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 600;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .stock-modal-overlay.open {
+      display: flex;
+    }
+    .stock-modal {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px 18px;
+      width: 100%;
+      max-width: 390px;
+      animation: fadeIn .2s ease;
+    }
+    @keyframes fadeIn {
+      from {
+        transform: scale(.95);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    .stock-modal h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .stock-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stock-cell {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stock-cell .sc-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stock-cell .sc-val {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .stock-cell .sc-unit {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ===== REPORTS ===== */
+    .expense-total {
+      background: linear-gradient(135deg, var(--green) 60%, var(--green-dark));
+      color: white;
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 18px rgba(22, 163, 74, 0.18);
+    }
+    .exp-label {
+      font-size: 12px;
+      opacity: .85;
+    }
+    .exp-amount {
+      font-size: 34px;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+    .exp-sub {
+      font-size: 11px;
+      opacity: .75;
+    }
+    .expense-row {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .expense-row:hover {
+      background: var(--green-light);
+    }
+    .exp-cat-icon {
+      font-size: 24px;
+    }
+    .exp-cat-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .exp-cat-amt {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+    body.dark .exp-cat-amt {
+      color: #4ade80;
+    }
+
+    /* ===== PIE CHART ===== */
+    .pie-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .pie-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .pie-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .pie-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .chart-bar-wrap {
+      margin-top: 4px;
+    }
+    .chart-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .chart-label {
+      font-size: 11px;
+      width: 70px;
+      color: var(--text-muted);
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .chart-track {
+      flex: 1;
+      height: 12px;
+      background: var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .chart-fill {
+      height: 100%;
+      border-radius: 6px;
+    }
+    .chart-fill.v {
+      background: var(--green);
+    }
+    .chart-fill.g {
+      background: var(--orange);
+    }
+    .chart-fill.f {
+      background: var(--purple);
+    }
+    .chart-fill.d {
+      background: var(--blue);
+    }
+    .chart-amt {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      width: 50px;
+    }
+
+    /* ===== PURCHASE HISTORY ===== */
+    .history-month {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .history-month-header {
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .history-month-header:hover {
+      background: var(--green-light);
+    }
+    .history-month-body {
+      padding: 0 14px 12px;
+      display: none;
+    }
+    .history-month-body.open {
+      display: block;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    /* ===== EXPENSE ENTRY ===== */
+    .expense-entry {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .exp-item-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .exp-price-input {
+      width: 90px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      text-align: right;
+    }
+    .exp-price-input:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+    .exp-total-row {
+      background: var(--green);
+      color: white;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 15px;
+      margin-top: 8px;
+    }
+
+    /* ===== AI SECTION ===== */
+    .ai-banner {
+      background: linear-gradient(120deg, #1e3a2f 60%, #16A34A 100%);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ai-icon {
+      font-size: 38px;
+    }
+    .ai-banner-text .title {
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .ai-banner-text .sub {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .ai-suggestion {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+    }
+    .ai-tick {
+      color: var(--green);
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .ai-item-name {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .ai-item-qty {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .ai-add-all {
+      width: 100%;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 12px rgba(22, 163, 74, 0.25);
+      transition: background .15s;
+    }
+    .ai-add-all:hover {
+      background: var(--green-dark);
+    }
+    .ai-loading {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .ai-spinner {
+      font-size: 24px;
+      animation: spin 1.2s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ===== MEAL PLANNER ===== */
+    .meal-card {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: white;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+    .meal-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .meal-ing {
+      font-size: 12px;
+      opacity: .85;
+    }
+
+    /* ===== SUPPLIERS ===== */
+    .supplier-card {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .sup-icon {
+      font-size: 28px;
+    }
+    .sup-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .sup-info {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .sup-tag {
+      font-size: 10px;
+      background: var(--blue-light);
+      color: var(--blue);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 600;
+      margin-left: auto;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 500;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal {
+      background: var(--card);
+      border-radius: 24px 24px 0 0;
+      padding: 24px 18px 32px;
+      width: 100%;
+      max-width: 430px;
+      animation: slideUp .25s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 0 auto 20px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .form-group {
+      margin-bottom: 13px;
+    }
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .form-input,
+    .form-select {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color .15s;
+    }
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--green);
+      background: var(--card);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .btn-primary {
+      flex: 2;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .btn-primary:hover {
+      background: var(--green-dark);
+    }
+    .btn-cancel {
+      flex: 1;
+      background: #F3F4F6;
+      color: var(--text-muted);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    body.dark .btn-cancel {
+      background: var(--border);
+    }
+    .btn-danger {
+      background: var(--red);
+      color: white;
+    }
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    /* ===== ITEM CHIPS ===== */
+    .item-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      max-height: 120px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .item-chip {
+      background: var(--green-light);
+      color: var(--green-dark);
+      border: 1.5px solid var(--green-light);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .item-chip:hover {
+      background: var(--green);
+      color: white;
+      border-color: var(--green);
+    }
+
+    /* ===== PRINT ===== */
+    @media print {
+      .bottom-nav,
+      .fab,
+      .modal-overlay,
+      .header,
+      .nav-item,
+      .btn-outline,
+      .ai-banner,
+      .search-bar,
+      .cat-filter,
+      .view-toggle,
+      .shopping-actions,
+      .hdr-btn {
+        display: none !important;
+      }
+      body {
+        background: white;
+        max-width: none;
+        padding: 0;
+      }
+      .print-register {
+        display: block !important;
+      }
+      .page,
+      .page.active {
+        display: none !important;
+      }
+    }
+    .print-register {
+      display: none;
+      font-family: 'Noto Sans Tamil', monospace;
+      padding: 20px;
+    }
+    .print-register table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .print-register th,
+    .print-register td {
+      border: 1px solid #333;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .print-register th {
+      background: #f0f0f0;
+      font-weight: 700;
+    }
+    .print-register .pr-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .print-register .pr-footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--green);
+      color: white;
+      padding: 11px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      transition: transform .3s ease;
+      box-shadow: 0 4px 16px rgba(22, 163, 74, 0.35);
+      white-space: nowrap;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.error {
+      background: var(--red);
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
+    }
+
+    /* ===== SETTINGS ===== */
+    .settings-section {
+      margin-bottom: 18px;
+    }
+    .settings-item {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 7px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .settings-item:hover {
+      background: var(--green-light);
+    }
+    .settings-icon {
+      font-size: 22px;
+    }
+    .settings-label {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .settings-arrow {
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+    .toggle {
+      width: 46px;
+      height: 26px;
+      background: var(--border);
+      border-radius: 13px;
+      position: relative;
+      cursor: pointer;
+      transition: background .2s;
+      flex-shrink: 0;
+    }
+    .toggle.on {
+      background: var(--green);
+    }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: left .2s;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    }
+    .toggle.on::after {
+      left: 23px;
+    }
+
+    /* ===== FAMILY ===== */
+    .family-card {
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .family-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: var(--green-light);
+    }
+    .family-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .family-role {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .family-items {
+      font-size: 12px;
+      color: var(--green-dark);
+      font-weight: 600;
+    }
+
+    /* ===== VOICE ===== */
+    .voice-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .voice-btn:active {
+      transform: scale(.98);
+    }
+    .voice-status {
+      text-align: center;
+      padding: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--card);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ===== CONFIRM DIALOG ===== */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .confirm-overlay.open {
+      display: flex;
+    }
+    .confirm-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      animation: fadeIn .2s ease;
+    }
+    .confirm-box p {
+      margin-bottom: 16px;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    .confirm-actions button {
+      padding: 8px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .confirm-actions .confirm-yes {
+      background: var(--red);
+      color: white;
+    }
+    .confirm-actions .confirm-no {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    /* ===== PAGE CONTENT ===== */
+    .page-content {
+      padding-bottom: 12px;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ===== CONFIRM DIALOG ===== -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <p id="confirmMsg">Are you sure?</p>
+      <div class="confirm-actions">
+        <button class="confirm-yes" id="confirmYes">Yes</button>
+        <button class="confirm-no" id="confirmNo">No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PRINT REGISTER ===== -->
+  <div class="print-register" id="printRegister">
+    <div class="pr-header">
+      <h2>🥬 Smart Grocery Manager — KSB Register</h2>
+      <p id="printDate" style="font-size:12px;margin-top:4px"></p>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>பொருள் (Item)</th>
+          <th>வகை (Category)</th>
+          <th>அளவு (Qty)</th>
+          <th>அலகு (Unit)</th>
+          <th>விலை (Price ₹)</th>
+          <th>வாங்கியது ☐</th>
+        </tr>
+      </thead>
+      <tbody id="printBody"></tbody>
+    </table>
+    <div class="pr-footer">
+      <span>மொத்தம் (Total): <span id="printTotal"></span></span>
+      <span>Smart Grocery Manager v2.0</span>
+    </div>
+  </div>
+
+  <!-- ===== ADD ITEM MODAL ===== -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modalTitle">மளிகை பொருள் சேர்க்க</div>
+
+      <!-- Quick item database chips -->
+      <div class="form-group">
+        <label class="form-label" id="quickLabel">⚡ விரைவு தேர்வு (Quick Select)</label>
+        <div id="quickCatBtns" style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;">
+          <button class="cat-chip active" data-cat="all" id="qcat_all" style="font-size:11px;padding:4px 10px">அனைத்தும்</button>
+          <button class="cat-chip" data-cat="veg" id="qcat_veg" style="font-size:11px;padding:4px 10px">🥬 காய்</button>
+          <button class="cat-chip" data-cat="groc" id="qcat_groc" style="font-size:11px;padding:4px 10px">🛒 மளிகை</button>
+          <button class="cat-chip" data-cat="fruit" id="qcat_fruit" style="font-size:11px;padding:4px 10px">🍎 பழம்</button>
+          <button class="cat-chip" data-cat="dairy" id="qcat_dairy" style="font-size:11px;padding:4px 10px">🥛 பால்</button>
+        </div>
+        <div class="item-chips" id="itemChips"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" id="lbl_name">பொருளின் பெயர்</label>
+        <input class="form-input" id="inp_name" placeholder="உ.தா: தக்காளி" type="text" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lbl_cat">வகை</label>
+        <select class="form-select" id="inp_cat">
+          <option value="காய்கறிகள்">🥬 காய்கறிகள் / Vegetables</option>
+          <option value="மளிகை">🛒 மளிகை / Grocery</option>
+          <option value="பழங்கள்">🍎 பழங்கள் / Fruits</option>
+          <option value="பால் பொருட்கள்">🥛 பால் பொருட்கள் / Dairy</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" id="lbl_qty">அளவு</label>
+          <input class="form-input" id="inp_qty" placeholder="2" type="number" min="0.5" step="0.5" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl_unit">அலகு</label>
+          <select class="form-select" id="inp_unit">
+            <option value="கிலோ">கிலோ (Kg)</option>
+            <option value="லிட்டர்">லிட்டர் (L)</option>
+            <option value="எண்ணிக்கை">எண்ணிக்கை (Nos)</option>
+            <option value="கிராம்">கிராம் (g)</option>
+            <option value="பாக்கெட்">பாக்கெட் (Pkt)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" id="lbl_price">விலை ₹ (Price)</label>
+          <input class="form-input" id="inp_price" placeholder="0.00" type="number" min="0" step="0.50" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lbl_shop">கடை (Shop)</label>
+          <select class="form-select" id="inp_shop">
+            <option value="">-- தேர்வு --</option>
+            <option value="A1 Stores">A1 Stores</option>
+            <option value="KSB Grocery">KSB Grocery</option>
+            <option value="DMart">DMart</option>
+            <option value="Reliance Smart">Reliance Smart</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" id="lbl_notes">குறிப்புகள்</label>
+        <input class="form-input" id="inp_notes" placeholder="விரும்பும் பிராண்ட் அல்லது குறிப்பு..." />
+      </div>
+      <div class="modal-btns">
+        <button class="btn-primary" id="saveBtn">💾 சேமி</button>
+        <button class="btn-cancel" id="btn_cancel">ரத்து</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STOCK UPDATE MODAL ===== -->
+  <div class="stock-modal-overlay" id="stockModal">
+    <div class="stock-modal">
+      <h3 id="stockModalTitle">📦 சரக்கு புதுப்பி</h3>
+      <div class="stock-grid">
+        <div class="stock-cell">
+          <div class="sc-label" id="sm_open_label">தொடக்க சரக்கு</div>
+          <div class="sc-val" id="sm_open">25</div>
+          <div class="sc-unit" id="sm_open_unit">Kg</div>
+        </div>
+        <div class="stock-cell">
+          <div class="sc-label" id="sm_purchase_label">கொள்முதல்</div>
+          <input type="number" id="sm_purchase" placeholder="0" class="form-input" style="text-align:center;padding:6px;font-size:18px;font-weight:700;margin-top:4px;" min="0" step="0.5" />
+        </div>
+        <div class="stock-cell">
+          <div class="sc-label" id="sm_consumed_label">உபயோகம்</div>
+          <input type="number" id="sm_consumed" placeholder="0" class="form-input" style="text-align:center;padding:6px;font-size:18px;font-weight:700;margin-top:4px;" min="0" step="0.5" />
+        </div>
+        <div class="stock-cell" style="background:var(--green-light);">
+          <div class="sc-label" id="sm_balance_label">இருப்பு இருக்கும்</div>
+          <div class="sc-val" id="sm_balance" style="color:var(--green-dark);">25</div>
+          <div class="sc-unit" id="sm_balance_unit">Kg</div>
+        </div>
+      </div>
+      <div class="modal-btns" style="margin-top:0;">
+        <button class="btn-primary" id="stockSaveBtn">✅ புதுப்பி</button>
+        <button class="btn-cancel" id="stockCancelBtn">ரத்து</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-logo">
+        <span class="emoji">🥬</span>
+        <div>
+          <div class="title" id="appTitle">Smart Grocery Manager</div>
+          <div class="subtitle" id="appSub">சமார்ட் மளிகை மேலாளர் v2</div>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button class="hdr-btn" id="langBtn">English</button>
+        <button class="hdr-btn" id="darkBtn">🌙</button>
+      </div>
+    </div>
+    <div class="welcome-bar">
+      <div class="avatar">👤</div>
+      <div>
+        <div class="welcome-text" id="welcomeText">வணக்கம்</div>
+        <div class="welcome-name">Naveen குடும்பம்</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SEARCH BAR ===== -->
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="globalSearch" placeholder="தேடுக / Search items..." autocomplete="off" />
+  </div>
+  <div id="searchResults" class="search-results"></div>
+
+  <!-- ===== STAT CARDS ===== -->
+  <div class="stat-cards">
+    <div class="stat-card">
+      <div class="stat-icon">📦</div>
+      <div class="stat-label" id="stat_items_label">பொருட்கள்</div>
+      <div class="stat-value" id="sv_items">0</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-label" id="stat_lowstock_label">குறைவான சரக்கு</div>
+      <div class="stat-value" id="sv_lowstock">0</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-icon">🛒</div>
+      <div class="stat-label" id="stat_pending_label">நிலுவை</div>
+      <div class="stat-value" id="sv_pending">0</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="stat-icon">💰</div>
+      <div class="stat-label" id="stat_expense_label">மாத செலவு</div>
+      <div class="stat-value" id="sv_expense">₹0</div>
+    </div>
+  </div>
+
+  <!-- ===== HOME PAGE ===== -->
+  <div class="page active" id="page-home">
+    <div class="page-content">
+      <div class="section">
+        <div class="section-title" id="home_alerts_title">🔔 இன்றைய அறிவிப்புகள் <span class="badge" id="alertBadge">0</span></div>
+        <div class="alerts" id="alertsList"></div>
+      </div>
+
+      <div class="section" style="margin-top:14px">
+        <div class="section-title" id="home_quick_title">⚡ விரைவு செயல்கள்</div>
+        <div class="quick-grid">
+          <button class="quick-btn" data-page="shopping"><span class="qb-icon">🛒</span><span id="quick_shopping">வேண்டியவை</span></button>
+          <button class="quick-btn" data-page="inventory"><span class="qb-icon">📦</span><span id="quick_inventory">சரக்கு நிலை</span></button>
+          <button class="quick-btn" data-page="expense"><span class="qb-icon">💰</span><span id="quick_expense">செலவு பதிவு</span></button>
+          <button class="quick-btn" data-page="reports"><span class="qb-icon">📊</span><span id="quick_reports">அறிக்கைகள்</span></button>
+          <button class="quick-btn" data-page="ai"><span class="qb-icon">🤖</span><span id="quick_ai">AI உதவி</span></button>
+          <button class="quick-btn" data-page="history"><span class="qb-icon">📅</span><span id="quick_history">வாங்கிய வரலாறு</span></button>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:14px">
+        <div class="section-title" id="home_family_title">👨‍👩‍👧‍👦 குடும்ப உறுப்பினர்கள்</div>
+        <div class="family-card"><div class="family-avatar">👨</div><div style="flex:1"><div class="family-name">நவீன் (Naveen)</div><div class="family-role" id="family_role_main">முக்கிய கணக்கு</div></div><div class="family-items" id="family_items_main">0 பொருட்கள்</div></div>
+        <div class="family-card"><div class="family-avatar">👩</div><div style="flex:1"><div class="family-name">கவிதா (Kavitha)</div><div class="family-role" id="family_role_home">இல்லத்தரசி</div></div><div class="family-items" id="family_items_home">0 பொருட்கள்</div></div>
+      </div>
+
+      <div class="section" style="margin-top:14px;margin-bottom:16px">
+        <div class="section-title" id="home_suppliers_title">🏪 கடை மாஸ்டர் (Suppliers)</div>
+        <div class="supplier-card"><span class="sup-icon">🏪</span><div><div class="sup-name">KSB Grocery</div><div class="sup-info" id="sup_info_ksb">பிரதான கடை · Salem</div></div><span class="sup-tag" id="sup_tag_primary">⭐ முதன்மை</span></div>
+        <div class="supplier-card"><span class="sup-icon">🏬</span><div><div class="sup-name">DMart</div><div class="sup-info" id="sup_info_dmart">பெரிய சூப்பர் மார்க்கெட்</div></div><span class="sup-tag" id="sup_tag_monthly">மாதாந்திர</span></div>
+        <div class="supplier-card"><span class="sup-icon">🏪</span><div><div class="sup-name">A1 Stores</div><div class="sup-info" id="sup_info_a1">காய்கறி சந்தை</div></div><span class="sup-tag" id="sup_tag_daily">தினசரி</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SHOPPING PAGE ===== -->
+  <div class="page" id="page-shopping">
+    <div class="section page-content">
+      <div class="section-title" id="shopping_title">🛒 வேண்டியவை பட்டியல்</div>
+      <div class="view-toggle">
+        <div class="vt-btn active" data-view="list" id="vt_list">📋 பட்டியல்</div>
+        <div class="vt-btn" data-view="register" id="vt_reg">📒 பதிவேடு</div>
+      </div>
+      <div class="cat-filter" id="shopCatFilter">
+        <button class="cat-chip active" data-cat="all">அனைத்தும்</button>
+        <button class="cat-chip" data-cat="காய்கறிகள்">🥬 காய்</button>
+        <button class="cat-chip" data-cat="மளிகை">🛒 மளிகை</button>
+        <button class="cat-chip" data-cat="பழங்கள்">🍎 பழம்</button>
+        <button class="cat-chip" data-cat="பால் பொருட்கள்">🥛 பால்</button>
+      </div>
+      <div style="margin-top:10px"></div>
+      <div class="shopping-actions">
+        <button class="btn-outline" id="printBtn">🖨️ அச்சு</button>
+        <button class="btn-outline" id="excelBtn">📊 Excel</button>
+        <button class="btn-outline" id="shareBtn">📤 பகிர்</button>
+        <button class="btn-outline" id="clearDoneBtn">✅ முடிந்தவை</button>
+      </div>
+      <!-- LIST VIEW -->
+      <div id="shoppingList"></div>
+      <!-- REGISTER VIEW -->
+      <div id="registerView" style="display:none">
+        <div class="register-wrap">
+          <div class="register-header">🏪 KSB Store Register — <span id="regDate"></span></div>
+          <div style="overflow-x:auto">
+            <table class="register-table">
+              <thead><tr><th>#</th><th>பொருள்</th><th>வகை</th><th>அளவு</th><th>விலை ₹</th><th>வாங்கியது</th></tr></thead>
+              <tbody id="registerBody"></tbody>
+            </table>
+          </div>
+          <div class="register-footer">
+            <span id="regTotalLabel">மொத்தம் (Total)</span>
+            <span id="regTotal">₹0</span>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;padding:20px;color:var(--text-muted);display:none" id="emptyShop">
+        <div style="font-size:40px">🛒</div>
+        <div style="margin-top:8px;font-size:13px" id="emptyShopMsg">பட்டியல் காலியாக உள்ளது<br>+ சேர்க்க கீழே உள்ள பொத்தானை அழுத்தவும்</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INVENTORY PAGE ===== -->
+  <div class="page" id="page-inventory">
+    <div class="section page-content">
+      <div class="section-title" id="inventory_title">📦 சரக்கு நிலை</div>
+      <div class="cat-filter" style="padding:0 0 10px 0">
+        <button class="cat-chip active" data-cat="all">அனைத்தும்</button>
+        <button class="cat-chip" data-cat="veg">🥬 காய்</button>
+        <button class="cat-chip" data-cat="groc">🛒 மளிகை</button>
+        <button class="cat-chip" data-cat="fruit">🍎 பழம்</button>
+        <button class="cat-chip" data-cat="dairy">🥛 பால்</button>
+      </div>
+      <div id="inventoryList"></div>
+    </div>
+  </div>
+
+  <!-- ===== EXPENSE ENTRY PAGE ===== -->
+  <div class="page" id="page-expense">
+    <div class="section page-content">
+      <div class="section-title" id="expense_title">💰 செலவு பதிவு (Expense Entry)</div>
+      <div id="expenseEntryList"></div>
+      <div class="exp-total-row" id="expTotalRow">
+        <span id="expTotalLabel">மொத்த செலவு (Total)</span>
+        <span id="expGrandTotal">₹0</span>
+      </div>
+      <button class="ai-add-all" id="saveExpensesBtn" style="margin-top:10px">💾 செலவு சேமி</button>
+    </div>
+  </div>
+
+  <!-- ===== REPORTS PAGE ===== -->
+  <div class="page" id="page-reports">
+    <div class="section page-content">
+      <div class="section-title" id="reports_title">📊 மாத செலவு அறிக்கை</div>
+      <div class="expense-total">
+        <div class="exp-label" id="rep_month_label">ஜூன் 2026 மொத்த செலவு</div>
+        <div class="exp-amount" id="rep_total">₹0</div>
+        <div class="exp-sub" id="rep_sub">கடந்த மாதத்தை விட 0% அதிகம்</div>
+      </div>
+
+      <div class="pie-wrap">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle r="40" cx="50" cy="50" fill="none" stroke="#E5E7EB" stroke-width="18"/>
+          <circle r="40" cx="50" cy="50" fill="none" stroke="#16A34A" stroke-width="18" stroke-dasharray="96 155" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+          <circle r="40" cx="50" cy="50" fill="none" stroke="#F97316" stroke-width="18" stroke-dasharray="162 89" stroke-dashoffset="-96" transform="rotate(-90 50 50)"/>
+          <circle r="40" cx="50" cy="50" fill="none" stroke="#8B5CF6" stroke-width="18" stroke-dasharray="42 209" stroke-dashoffset="-258" transform="rotate(-90 50 50)"/>
+        </svg>
+        <div class="pie-legend">
+          <div class="pie-legend-item"><div class="pie-dot" style="background:#16A34A"></div><div id="pie_veg">காய்கறி — ₹0 (0%)</div></div>
+          <div class="pie-legend-item"><div class="pie-dot" style="background:#F97316"></div><div id="pie_groc">மளிகை — ₹0 (0%)</div></div>
+          <div class="pie-legend-item"><div class="pie-dot" style="background:#8B5CF6"></div><div id="pie_fruit">பழங்கள் — ₹0 (0%)</div></div>
+        </div>
+      </div>
+
+      <div class="expense-row"><span class="exp-cat-icon">🥬</span><span class="exp-cat-name" id="cat_veg">காய்கறிகள்</span><span class="exp-cat-amt" id="cat_veg_amt">₹0</span></div>
+      <div class="expense-row"><span class="exp-cat-icon">🛒</span><span class="exp-cat-name" id="cat_groc">மளிகை</span><span class="exp-cat-amt" id="cat_groc_amt">₹0</span></div>
+      <div class="expense-row"><span class="exp-cat-icon">🍎</span><span class="exp-cat-name" id="cat_fruit">பழங்கள்</span><span class="exp-cat-amt" id="cat_fruit_amt">₹0</span></div>
+
+      <div class="section-title" style="margin-top:16px" id="trend_title">📈 மாத போக்கு (Trend)</div>
+      <div class="chart-bar-wrap" id="trendChart"></div>
+
+      <div style="margin-top:14px">
+        <button class="btn-outline" id="historyFromReportsBtn" style="flex:none;width:100%">📅 முழு வாங்கிய வரலாறு காண</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HISTORY PAGE ===== -->
+  <div class="page" id="page-history">
+    <div class="section page-content">
+      <div class="section-title" id="history_title">📅 வாங்கிய வரலாறு (Purchase History)</div>
+      <div id="historyContainer"></div>
+    </div>
+  </div>
+
+  <!-- ===== AI PAGE ===== -->
+  <div class="page" id="page-ai">
+    <div class="section page-content">
+      <div class="ai-banner">
+        <div class="ai-icon">🤖</div>
+        <div class="ai-banner-text">
+          <div class="title" id="ai_title">AI மளிகை உதவியாளர்</div>
+          <div class="sub" id="ai_sub">Claude AI — கடந்த 3 மாத பகுப்பாய்வு</div>
+        </div>
+      </div>
+
+      <div class="section-title" id="voice_title">🎤 குரல் உள்ளீடு (Voice Input)</div>
+      <button class="voice-btn" id="voiceBtn">🎙️ குரலில் பொருள் சேர்க்க / Speak to Add</button>
+      <div class="voice-status" id="voiceStatus">🎙️ பொத்தானை அழுத்தி பேசவும்</div>
+
+      <div class="section-title" style="margin-top:14px" id="ai_recs_title">✨ AI பரிந்துரை (Recommendations)</div>
+      <div id="aiRecs">
+        <div class="ai-loading"><span class="ai-spinner">⟳</span> AI பகுப்பாய்வு செய்கிறது...</div>
+      </div>
+      <button class="ai-add-all" id="aiAddAllBtn" style="display:none">+ அனைத்தையும் பட்டியலில் சேர்</button>
+
+      <div class="section-title" style="margin-top:18px" id="meal_title">🍽 AI சமையல் திட்டம் (Meal Planner)</div>
+      <div id="mealPlan">
+        <div class="ai-loading"><span class="ai-spinner">⟳</span> சமையல் ஐடியா தயாரிக்கிறது...</div>
+      </div>
+
+      <div class="section-title" style="margin-top:18px" id="budget_title">📈 அடுத்த மாத மதிப்பீடு</div>
+      <div class="expense-total" style="padding:16px">
+        <div class="exp-label" id="budget_label">AI பட்ஜெட் கணிப்பு</div>
+        <div class="exp-amount" id="budget_amount">₹0</div>
+        <div class="exp-sub" id="budget_sub">கடந்த 3 மாத சராசரி அடிப்படையில்</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS PAGE ===== -->
+  <div class="page" id="page-settings">
+    <div class="section page-content">
+      <div class="section-title" id="settings_title">⚙️ அமைப்புகள்</div>
+
+      <div class="settings-section">
+        <div class="settings-item" id="notifSetting">
+          <span class="settings-icon">🔔</span>
+          <span class="settings-label" id="set_notif">அறிவிப்புகள்</span>
+          <div class="toggle on"></div>
+        </div>
+        <div class="settings-item" id="darkSetting">
+          <span class="settings-icon">🌙</span>
+          <span class="settings-label" id="set_dark">இரவு பார்வை (Dark Mode)</span>
+          <div class="toggle" id="darkToggle"></div>
+        </div>
+        <div class="settings-item" id="weeklySetting">
+          <span class="settings-icon">📅</span>
+          <span class="settings-label" id="set_weekly">வாராந்திர நினைவூட்டல்</span>
+          <div class="toggle on"></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="section-title" id="set_account_title">கணக்கு</div>
+        <div class="settings-item"><span class="settings-icon">👤</span><span class="settings-label" id="set_profile">சுயவிவரம் திருத்து</span><span class="settings-arrow">›</span></div>
+        <div class="settings-item"><span class="settings-icon">👨‍👩‍👧‍👦</span><span class="settings-label" id="set_family">குடும்பம் நிர்வகி</span><span class="settings-arrow">›</span></div>
+        <div class="settings-item"><span class="settings-icon">🏪</span><span class="settings-label" id="set_suppliers">கடை மாஸ்டர் திருத்து</span><span class="settings-arrow">›</span></div>
+        <div class="settings-item" id="exportDataBtn"><span class="settings-icon">📥</span><span class="settings-label" id="set_export">தரவு ஏற்றுமதி (JSON)</span><span class="settings-arrow">›</span></div>
+        <div class="settings-item" id="importDataBtn"><span class="settings-icon">📤</span><span class="settings-label" id="set_import">தரவு இறக்குமதி (JSON)</span><span class="settings-arrow">›</span></div>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" />
+        <div class="settings-item" id="resetDataBtn"><span class="settings-icon">🔄</span><span class="settings-label" id="set_reset">அனைத்து தரவையும் மீட்டமை</span><span class="settings-arrow">›</span></div>
+        <div class="settings-item" onclick="printList()"><span class="settings-icon">🖨️</span><span class="settings-label" id="set_print">PDF / அச்சு</span><span class="settings-arrow">›</span></div>
+        <div class="settings-item"><span class="settings-icon">💬</span><span class="settings-label" id="set_feedback">கருத்து அனுப்பு</span><span class="settings-arrow">›</span></div>
+      </div>
+
+      <div style="text-align:center;padding:16px;color:var(--text-muted);font-size:11px">
+        Smart Grocery Manager v2.0<br />Tamil + English · AI Powered · Salem, TN
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FAB ===== -->
+  <button class="fab" id="fabBtn">+ <span id="fabText">பொருள் சேர்</span></button>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-page="home" id="nav_home"><span class="nav-icon">🏠</span><span>முகப்பு</span></button>
+    <button class="nav-item" data-page="shopping" id="nav_shopping"><span class="nav-icon">🛒</span><span>வேண்டியவை</span></button>
+    <button class="nav-item" data-page="inventory" id="nav_inventory"><span class="nav-icon">📦</span><span>சரக்கு</span></button>
+    <button class="nav-item" data-page="reports" id="nav_reports"><span class="nav-icon">📊</span><span>அறிக்கை</span></button>
+    <button class="nav-item" data-page="settings" id="nav_settings"><span class="nav-icon">⚙️</span><span>அமைப்பு</span></button>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- ===== JAVASCRIPT — PRODUCTION REWRITE ===== -->
+  <!-- ============================================================ -->
+  <script>
+    (function() {
+      'use strict';
+
+      // =====================================================================
+      // 1. LANGUAGE TRANSLATIONS
+      // =====================================================================
+      const LANG = {
+        ta: {
+          appTitle: 'Smart Grocery Manager',
+          appSub: 'சமார்ட் மளிகை மேலாளர் v2',
+          welcome: 'வணக்கம்',
+          familyName: 'Naveen குடும்பம்',
+          searchPlaceholder: 'தேடுக / Search items...',
+          stat_items: 'பொருட்கள்',
+          stat_lowstock: 'குறைவான சரக்கு',
+          stat_pending: 'நிலுவை',
+          stat_expense: 'மாத செலவு',
+          home_alerts: '🔔 இன்றைய அறிவிப்புகள்',
+          home_quick: '⚡ விரைவு செயல்கள்',
+          quick_shopping: 'வேண்டியவை',
+          quick_inventory: 'சரக்கு நிலை',
+          quick_expense: 'செலவு பதிவு',
+          quick_reports: 'அறிக்கைகள்',
+          quick_ai: 'AI உதவி',
+          quick_history: 'வாங்கிய வரலாறு',
+          home_family: '👨‍👩‍👧‍👦 குடும்ப உறுப்பினர்கள்',
+          family_main: 'முக்கிய கணக்கு',
+          family_home: 'இல்லத்தரசி',
+          family_items: 'பொருட்கள்',
+          home_suppliers: '🏪 கடை மாஸ்டர் (Suppliers)',
+          sup_ksb: 'பிரதான கடை · Salem',
+          sup_dmart: 'பெரிய சூப்பர் மார்க்கெட்',
+          sup_a1: 'காய்கறி சந்தை',
+          sup_primary: '⭐ முதன்மை',
+          sup_monthly: 'மாதாந்திர',
+          sup_daily: 'தினசரி',
+          shopping_title: '🛒 வேண்டியவை பட்டியல்',
+          view_list: '📋 பட்டியல்',
+          view_register: '📒 பதிவேடு',
+          cat_all: 'அனைத்தும்',
+          cat_veg: '🥬 காய்',
+          cat_groc: '🛒 மளிகை',
+          cat_fruit: '🍎 பழம்',
+          cat_dairy: '🥛 பால்',
+          print_btn: '🖨️ அச்சு',
+          excel_btn: '📊 Excel',
+          share_btn: '📤 பகிர்',
+          clear_done: '✅ முடிந்தவை',
+          empty_shop: 'பட்டியல் காலியாக உள்ளது<br>+ சேர்க்க கீழே உள்ள பொத்தானை அழுத்தவும்',
+          reg_total: 'மொத்தம் (Total)',
+          inventory_title: '📦 சரக்கு நிலை',
+          expense_title: '💰 செலவு பதிவு (Expense Entry)',
+          exp_total: 'மொத்த செலவு (Total)',
+          save_expenses: '💾 செலவு சேமி',
+          reports_title: '📊 மாத செலவு அறிக்கை',
+          rep_month: 'ஜூன் 2026 மொத்த செலவு',
+          rep_sub: 'கடந்த மாதத்தை விட 0% அதிகம்',
+          pie_veg: 'காய்கறி — ₹0 (0%)',
+          pie_groc: 'மளிகை — ₹0 (0%)',
+          pie_fruit: 'பழங்கள் — ₹0 (0%)',
+          cat_veg: 'காய்கறிகள்',
+          cat_groc: 'மளிகை',
+          cat_fruit: 'பழங்கள்',
+          trend_title: '📈 மாத போக்கு (Trend)',
+          history_from_reports: '📅 முழு வாங்கிய வரலாறு காண',
+          history_title: '📅 வாங்கிய வரலாறு (Purchase History)',
+          ai_title: 'AI மளிகை உதவியாளர்',
+          ai_sub: 'Claude AI — கடந்த 3 மாத பகுப்பாய்வு',
+          voice_title: '🎤 குரல் உள்ளீடு (Voice Input)',
+          voice_btn: '🎙️ குரலில் பொருள் சேர்க்க / Speak to Add',
+          voice_status: '🎙️ பொத்தானை அழுத்தி பேசவும்',
+          ai_recs_title: '✨ AI பரிந்துரை (Recommendations)',
+          ai_add_all: '+ அனைத்தையும் பட்டியலில் சேர்',
+          meal_title: '🍽 AI சமையல் திட்டம் (Meal Planner)',
+          budget_title: '📈 அடுத்த மாத மதிப்பீடு',
+          budget_label: 'AI பட்ஜெட் கணிப்பு',
+          budget_sub: 'கடந்த 3 மாத சராசரி அடிப்படையில்',
+          settings_title: '⚙️ அமைப்புகள்',
+          set_notif: 'அறிவிப்புகள்',
+          set_dark: 'இரவு பார்வை (Dark Mode)',
+          set_weekly: 'வாராந்திர நினைவூட்டல்',
+          set_account: 'கணக்கு',
+          set_profile: 'சுயவிவரம் திருத்து',
+          set_family: 'குடும்பம் நிர்வகி',
+          set_suppliers: 'கடை மாஸ்டர் திருத்து',
+          set_export: 'தரவு ஏற்றுமதி (JSON)',
+          set_import: 'தரவு இறக்குமதி (JSON)',
+          set_reset: 'அனைத்து தரவையும் மீட்டமை',
+          set_print: 'PDF / அச்சு',
+          set_feedback: 'கருத்து அனுப்பு',
+          modal_title: 'மளிகை பொருள் சேர்க்க',
+          quick_label: '⚡ விரைவு தேர்வு (Quick Select)',
+          lbl_name: 'பொருளின் பெயர்',
+          lbl_cat: 'வகை',
+          lbl_qty: 'அளவு',
+          lbl_unit: 'அலகு',
+          lbl_price: 'விலை ₹ (Price)',
+          lbl_shop: 'கடை (Shop)',
+          lbl_notes: 'குறிப்புகள்',
+          save_btn: '💾 சேமி',
+          cancel_btn: 'ரத்து',
+          stock_title: '📦 சரக்கு புதுப்பி',
+          sm_open: 'தொடக்க சரக்கு',
+          sm_purchase: 'கொள்முதல்',
+          sm_consumed: 'உபயோகம்',
+          sm_balance: 'இருப்பு இருக்கும்',
+          stock_save: '✅ புதுப்பி',
+          stock_cancel: 'ரத்து',
+          fab_text: 'பொருள் சேர்',
+          nav_home: 'முகப்பு',
+          nav_shopping: 'வேண்டியவை',
+          nav_inventory: 'சரக்கு',
+          nav_reports: 'அறிக்கை',
+          nav_settings: 'அமைப்பு',
+          toast_saved: '✅ சேமிக்கப்பட்டது!',
+          toast_deleted: '🗑 நீக்கப்பட்டது',
+          toast_cleared: '✅ முடிந்தவை நீக்கப்பட்டது!',
+          toast_added: '✅ {0} சேர்க்கப்பட்டது!',
+          toast_export: '✅ Excel/CSV பதிவிறக்கம்!',
+          toast_copied: '📋 நகலெடுக்கப்பட்டது!',
+          toast_stock_updated: '✅ சரக்கு புதுப்பிக்கப்பட்டது!',
+          toast_ai_added: '✅ AI பரிந்துரை சேர்க்கப்பட்டது!',
+          toast_voice: '🎙 {0} ({1}) சேர்க்கப்பட்டது!',
+          toast_voice_error: '❓ புரியவில்லை — மீண்டும் பேசவும்',
+          toast_import_success: '✅ தரவு இறக்குமதி வெற்றி!',
+          toast_import_error: '❌ தவறான கோப்பு வடிவம்',
+          toast_reset_confirm: 'அனைத்து தரவையும் மீட்டமைக்கவா?',
+          confirm_yes: 'ஆம்',
+          confirm_no: 'இல்லை',
+          alert_low_stock: 'குறைவான சரக்கு',
+          alert_expiring: 'நாளை கெடுதல்',
+          alert_budget: 'பட்ஜெட் எச்சரிக்கை',
+          alert_ok: 'போதுமான சரக்கு உள்ளது',
+          low_stock_msg: '{0} {1} மட்டுமே உள்ளது',
+          expiring_msg: '{0} {1}, நாளைக்குள் பயன்படுத்தவும்',
+          budget_msg: 'மாத இலக்கில் {0}% செலவழிந்தது',
+          ok_msg: '{0} கையிருப்பு',
+        },
+        en: {
+          appTitle: 'Smart Grocery Manager',
+          appSub: 'Smart Grocery Manager v2',
+          welcome: 'Welcome',
+          familyName: 'Naveen Family',
+          searchPlaceholder: 'Search items...',
+          stat_items: 'Items',
+          stat_lowstock: 'Low Stock',
+          stat_pending: 'Pending',
+          stat_expense: 'Monthly Expense',
+          home_alerts: '🔔 Today\'s Alerts',
+          home_quick: '⚡ Quick Actions',
+          quick_shopping: 'Shopping',
+          quick_inventory: 'Inventory',
+          quick_expense: 'Expense Entry',
+          quick_reports: 'Reports',
+          quick_ai: 'AI Help',
+          quick_history: 'History',
+          home_family: '👨‍👩‍👧‍👦 Family Members',
+          family_main: 'Main Account',
+          family_home: 'Homemaker',
+          family_items: 'items',
+          home_suppliers: '🏪 Suppliers',
+          sup_ksb: 'Main Store · Salem',
+          sup_dmart: 'Large Supermarket',
+          sup_a1: 'Vegetable Market',
+          sup_primary: '⭐ Primary',
+          sup_monthly: 'Monthly',
+          sup_daily: 'Daily',
+          shopping_title: '🛒 Shopping List',
+          view_list: '📋 List',
+          view_register: '📒 Register',
+          cat_all: 'All',
+          cat_veg: '🥬 Veg',
+          cat_groc: '🛒 Grocery',
+          cat_fruit: '🍎 Fruit',
+          cat_dairy: '🥛 Dairy',
+          print_btn: '🖨️ Print',
+          excel_btn: '📊 Excel',
+          share_btn: '📤 Share',
+          clear_done: '✅ Clear Done',
+          empty_shop: 'List is empty<br>Press + below to add items',
+          reg_total: 'Total',
+          inventory_title: '📦 Stock Status',
+          expense_title: '💰 Expense Entry',
+          exp_total: 'Total Expense',
+          save_expenses: '💾 Save Expenses',
+          reports_title: '📊 Monthly Expense Report',
+          rep_month: 'June 2026 Total Expense',
+          rep_sub: '0% more than last month',
+          pie_veg: 'Vegetables — ₹0 (0%)',
+          pie_groc: 'Grocery — ₹0 (0%)',
+          pie_fruit: 'Fruits — ₹0 (0%)',
+          cat_veg: 'Vegetables',
+          cat_groc: 'Grocery',
+          cat_fruit: 'Fruits',
+          trend_title: '📈 Monthly Trend',
+          history_from_reports: '📅 View Full Purchase History',
+          history_title: '📅 Purchase History',
+          ai_title: 'AI Grocery Assistant',
+          ai_sub: 'Claude AI — Last 3 months analysis',
+          voice_title: '🎤 Voice Input',
+          voice_btn: '🎙️ Speak to Add Item',
+          voice_status: '🎙️ Press the button and speak',
+          ai_recs_title: '✨ AI Recommendations',
+          ai_add_all: '+ Add All to List',
+          meal_title: '🍽 AI Meal Planner',
+          budget_title: '📈 Next Month Estimate',
+          budget_label: 'AI Budget Estimate',
+          budget_sub: 'Based on last 3 months average',
+          settings_title: '⚙️ Settings',
+          set_notif: 'Notifications',
+          set_dark: 'Dark Mode',
+          set_weekly: 'Weekly Reminder',
+          set_account: 'Account',
+          set_profile: 'Edit Profile',
+          set_family: 'Manage Family',
+          set_suppliers: 'Edit Suppliers',
+          set_export: 'Export Data (JSON)',
+          set_import: 'Import Data (JSON)',
+          set_reset: 'Reset All Data',
+          set_print: 'PDF / Print',
+          set_feedback: 'Send Feedback',
+          modal_title: 'Add Grocery Item',
+          quick_label: '⚡ Quick Select',
+          lbl_name: 'Item Name',
+          lbl_cat: 'Category',
+          lbl_qty: 'Quantity',
+          lbl_unit: 'Unit',
+          lbl_price: 'Price ₹',
+          lbl_shop: 'Shop',
+          lbl_notes: 'Notes',
+          save_btn: '💾 Save',
+          cancel_btn: 'Cancel',
+          stock_title: '📦 Update Stock',
+          sm_open: 'Opening Stock',
+          sm_purchase: 'Purchased',
+          sm_consumed: 'Consumed',
+          sm_balance: 'Balance Stock',
+          stock_save: '✅ Update',
+          stock_cancel: 'Cancel',
+          fab_text: 'Add Item',
+          nav_home: 'Home',
+          nav_shopping: 'Shopping',
+          nav_inventory: 'Stock',
+          nav_reports: 'Reports',
+          nav_settings: 'Settings',
+          toast_saved: '✅ Saved!',
+          toast_deleted: '🗑 Deleted',
+          toast_cleared: '✅ Cleared done items!',
+          toast_added: '✅ {0} added!',
+          toast_export: '✅ Excel/CSV downloaded!',
+          toast_copied: '📋 Copied!',
+          toast_stock_updated: '✅ Stock updated!',
+          toast_ai_added: '✅ AI recommendations added!',
+          toast_voice: '🎙 {0} ({1}) added!',
+          toast_voice_error: '❓ Could not understand — please try again',
+          toast_import_success: '✅ Data imported successfully!',
+          toast_import_error: '❌ Invalid file format',
+          toast_reset_confirm: 'Reset all data?',
+          confirm_yes: 'Yes',
+          confirm_no: 'No',
+          alert_low_stock: 'Low stock',
+          alert_expiring: 'Expiring tomorrow',
+          alert_budget: 'Budget alert',
+          alert_ok: 'Stock OK',
+          low_stock_msg: 'Only {0} {1} left',
+          expiring_msg: '{0} {1}, use by tomorrow',
+          budget_msg: '{0}% of monthly budget spent',
+          ok_msg: '{0} in stock',
+        }
+      };
+
+      // =====================================================================
+      // 2. STATE
+      // =====================================================================
+      let lang = 'ta';
+      let isDark = false;
+
+      // Data
+      let items = [];
+      let invData = [];
+      let nextId = 1;
+      let expenseHistory = []; // [{date, category, amount, note}]
+      let purchaseHistory = []; // [{date, item, qty, unit, price}]
+
+      // UI state
+      let shopView = 'list';
+      let shopCatFilter = 'all';
+      let invCatFilter = 'all';
+      let quickItemCat = 'all';
+      let activeStockItemId = null;
+      let aiRecsData = [];
+
+      // =====================================================================
+      // 3. ITEM DATABASE (Static)
+      // =====================================================================
+      const ITEM_DB = {
+        veg: [
+          { ta: 'தக்காளி', en: 'Tomato', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'வெங்காயம்', en: 'Onion', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'உருளைக்கிழங்கு', en: 'Potato', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'கேரட்', en: 'Carrot', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'பீன்ஸ்', en: 'Beans', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'கத்தரிக்காய்', en: 'Brinjal', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'முருங்கைக்காய்', en: 'Drumstick', unit: 'எண்ணிக்கை', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'காலிஃப்ளவர்', en: 'Cauliflower', unit: 'எண்ணிக்கை', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'குடைமிளகாய்', en: 'Capsicum', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'வெண்டைக்காய்', en: 'Okra', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'பாகற்காய்', en: 'Bitter Gourd', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'சுரைக்காய்', en: 'Bottle Gourd', unit: 'எண்ணிக்கை', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'பூண்டு', en: 'Garlic', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'இஞ்சி', en: 'Ginger', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+          { ta: 'மிளகாய்', en: 'Green Chilli', unit: 'கிலோ', cat: 'காய்கறிகள்', catEn: 'Vegetables' },
+        ],
+        groc: [
+          { ta: 'அரிசி', en: 'Rice', unit: 'கிலோ', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'சர்க்கரை', en: 'Sugar', unit: 'கிலோ', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'எண்ணெய்', en: 'Oil', unit: 'லிட்டர்', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'பருப்பு', en: 'Dal', unit: 'கிலோ', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'உப்பு', en: 'Salt', unit: 'கிலோ', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'மிளகாய் தூள்', en: 'Chilli Powder', unit: 'கிராம்', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'மஞ்சள் தூள்', en: 'Turmeric', unit: 'கிராம்', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'கொத்தமல்லி தூள்', en: 'Coriander Powder', unit: 'கிராம்', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'கடலை பருப்பு', en: 'Chana Dal', unit: 'கிலோ', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'உளுந்து', en: 'Urad Dal', unit: 'கிலோ', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'கோதுமை மாவு', en: 'Wheat Flour', unit: 'கிலோ', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'கடலை மாவு', en: 'Gram Flour', unit: 'கிலோ', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'சோயா சாஸ்', en: 'Soya Sauce', unit: 'பாக்கெட்', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'தேங்காய்', en: 'Coconut', unit: 'எண்ணிக்கை', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'கடுகு', en: 'Mustard', unit: 'கிராம்', cat: 'மளிகை', catEn: 'Grocery' },
+          { ta: 'சீரகம்', en: 'Cumin', unit: 'கிராம்', cat: 'மளிகை', catEn: 'Grocery' },
+        ],
+        fruit: [
+          { ta: 'வாழைப்பழம்', en: 'Banana', unit: 'எண்ணிக்கை', cat: 'பழங்கள்', catEn: 'Fruits' },
+          { ta: 'ஆப்பிள்', en: 'Apple', unit: 'கிலோ', cat: 'பழங்கள்', catEn: 'Fruits' },
+          { ta: 'மாம்பழம்', en: 'Mango', unit: 'கிலோ', cat: 'பழங்கள்', catEn: 'Fruits' },
+          { ta: 'திராட்சை', en: 'Grapes', unit: 'கிலோ', cat: 'பழங்கள்', catEn: 'Fruits' },
+          { ta: 'தர்பூசணி', en: 'Watermelon', unit: 'எண்ணிக்கை', cat: 'பழங்கள்', catEn: 'Fruits' },
+          { ta: 'மாதுளை', en: 'Pomegranate', unit: 'எண்ணிக்கை', cat: 'பழங்கள்', catEn: 'Fruits' },
+          { ta: 'கொய்யா', en: 'Guava', unit: 'கிலோ', cat: 'பழங்கள்', catEn: 'Fruits' },
+          { ta: 'பப்பாளி', en: 'Papaya', unit: 'கிலோ', cat: 'பழங்கள்', catEn: 'Fruits' },
+        ],
+        dairy: [
+          { ta: 'பால்', en: 'Milk', unit: 'லிட்டர்', cat: 'பால் பொருட்கள்', catEn: 'Dairy' },
+          { ta: 'தயிர்', en: 'Curd', unit: 'லிட்டர்', cat: 'பால் பொருட்கள்', catEn: 'Dairy' },
+          { ta: 'வெண்ணெய்', en: 'Butter', unit: 'கிராம்', cat: 'பால் பொருட்கள்', catEn: 'Dairy' },
+          { ta: 'பனீர்', en: 'Paneer', unit: 'கிராம்', cat: 'பால் பொருட்கள்', catEn: 'Dairy' },
+          { ta: 'நெய்', en: 'Ghee', unit: 'லிட்டர்', cat: 'பால் பொருட்கள்', catEn: 'Dairy' },
+        ]
+      };
+      const ALL_ITEMS_FLAT = [...ITEM_DB.veg, ...ITEM_DB.groc, ...ITEM_DB.fruit, ...ITEM_DB.dairy];
+
+      // =====================================================================
+      // 4. PERSISTENCE (localStorage)
+      // =====================================================================
+      function loadState() {
+        try {
+          const saved = localStorage.getItem('groceryData');
+          if (saved) {
+            const data = JSON.parse(saved);
+            items = data.items || [];
+            invData = data.invData || [];
+            nextId = data.nextId || 1;
+            expenseHistory = data.expenseHistory || [];
+            purchaseHistory = data.purchaseHistory || [];
+            // Ensure invData has all required fields
+            invData.forEach(i => {
+              if (i.opening === undefined) i.opening = i.stock || 0;
+              if (i.purchases === undefined) i.purchases = 0;
+              if (i.consumed === undefined) i.consumed = 0;
+              if (i.closing === undefined) i.closing = i.stock || 0;
+            });
+            // Migrate old stock to new model
+            invData.forEach(i => {
+              if (i.stock !== undefined && i.closing === undefined) {
+                i.closing = i.stock;
+                i.opening = i.stock;
+                i.purchases = 0;
+                i.consumed = 0;
+              }
+            });
+            return true;
+          }
+        } catch (e) { console.warn('Load state error:', e); }
+        return false;
+      }
+
+      function saveState() {
+        try {
+          const data = {
+            items,
+            invData,
+            nextId,
+            expenseHistory,
+            purchaseHistory
+          };
+          localStorage.setItem('groceryData', JSON.stringify(data));
+        } catch (e) { console.warn('Save state error:', e); }
+      }
+
+      // =====================================================================
+      // 5. INITIAL DATA (if first run)
+      // =====================================================================
+      function initDefaultData() {
+        if (invData.length === 0) {
+          invData = [
+            { id: 'tom', ta: 'தக்காளி', en: 'Tomato', cat: 'veg', opening: 5, purchases: 1, consumed: 3, closing: 3,
+              max: 6, unit: 'Kg' },
+            { id: 'oni', ta: 'வெங்காயம்', en: 'Onion', cat: 'veg', opening: 10, purchases: 0, consumed: 5, closing: 5,
+              max: 25, unit: 'Kg' },
+            { id: 'pot', ta: 'உருளைக்கிழங்கு', en: 'Potato', cat: 'veg', opening: 5, purchases: 0, consumed: 1.5,
+              closing: 3.5, max: 5, unit: 'Kg' },
+            { id: 'car', ta: 'கேரட்', en: 'Carrot', cat: 'veg', opening: 4, purchases: 2, consumed: 2, closing: 4,
+              max: 5, unit: 'Kg' },
+            { id: 'bean', ta: 'பீன்ஸ்', en: 'Beans', cat: 'veg', opening: 3, purchases: 0, consumed: 1, closing: 2,
+              max: 5, unit: 'Kg' },
+            { id: 'rice', ta: 'அரிசி', en: 'Rice', cat: 'groc', opening: 25, purchases: 0, consumed: 3, closing: 22,
+              max: 25, unit: 'Kg' },
+            { id: 'sug', ta: 'சர்க்கரை', en: 'Sugar', cat: 'groc', opening: 5, purchases: 0, consumed: 3.5, closing: 1.5,
+              max: 5, unit: 'Kg' },
+            { id: 'oil', ta: 'எண்ணெய்', en: 'Oil', cat: 'groc', opening: 5, purchases: 0, consumed: 3.5, closing: 1.5,
+              max: 5, unit: 'L' },
+            { id: 'dal', ta: 'பருப்பு', en: 'Dal', cat: 'groc', opening: 4, purchases: 1, consumed: 1.5, closing: 3.5,
+              max: 5, unit: 'Kg' },
+            { id: 'ban', ta: 'வாழைப்பழம்', en: 'Banana', cat: 'fruit', opening: 12, purchases: 0, consumed: 6,
+              closing: 6, max: 12, unit: 'Nos' },
+            { id: 'app', ta: 'ஆப்பிள்', en: 'Apple', cat: 'fruit', opening: 3, purchases: 0, consumed: 0.5, closing: 2.5,
+              max: 5, unit: 'Kg' },
+            { id: 'man', ta: 'மாம்பழம்', en: 'Mango', cat: 'fruit', opening: 3, purchases: 0, consumed: 2, closing: 1,
+              max: 5, unit: 'Kg' },
+          ];
+        }
+        if (items.length === 0) {
+          items = [
+            { id: 1, name: 'தக்காளி', nameEn: 'Tomato', cat: 'காய்கறிகள்', catEn: 'Vegetables', qty: 2, unit: 'கிலோ',
+              unitEn: 'Kg', price: 60, done: false },
+            { id: 2, name: 'வெங்காயம்', nameEn: 'Onion', cat: 'காய்கறிகள்', catEn: 'Vegetables', qty: 5, unit: 'கிலோ',
+              unitEn: 'Kg', price: 150, done: false },
+            { id: 3, name: 'அரிசி', nameEn: 'Rice', cat: 'மளிகை', catEn: 'Grocery', qty: 10, unit: 'கிலோ', unitEn: 'Kg',
+              price: 850, done: true },
+            { id: 4, name: 'சர்க்கரை', nameEn: 'Sugar', cat: 'மளிகை', catEn: 'Grocery', qty: 2, unit: 'கிலோ', unitEn: 'Kg',
+              price: 200, done: false },
+            { id: 5, name: 'எண்ணெய்', nameEn: 'Oil', cat: 'மளிகை', catEn: 'Grocery', qty: 5, unit: 'லிட்டர்', unitEn: 'L',
+              price: 750, done: false },
+          ];
+          nextId = 6;
+        }
+        // Save default data if needed
+        saveState();
+      }
+
+      // =====================================================================
+      // 6. HELPERS
+      // =====================================================================
+      function getText(key, ...args) {
+        let str = LANG[lang][key] || key;
+        args.forEach((arg, i) => str = str.replace(`{${i}}`, arg));
+        return str;
+      }
+
+      function showToast(msg, isError = false) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast' + (isError ? ' error' : '');
+        t.classList.add('show');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove('show'), 3500);
+      }
+
+      function showConfirm(msg, onYes, onNo) {
+        const overlay = document.getElementById('confirmOverlay');
+        document.getElementById('confirmMsg').textContent = msg;
+        overlay.classList.add('open');
+        const yesBtn = document.getElementById('confirmYes');
+        const noBtn = document.getElementById('confirmNo');
+        const handler = (fn) => {
+          overlay.classList.remove('open');
+          if (fn) fn();
+        };
+        yesBtn.onclick = () => handler(onYes);
+        noBtn.onclick = () => handler(onNo);
+        // Close on overlay click
+        overlay.onclick = (e) => { if (e.target === overlay) handler(null); };
+      }
+
+      // =====================================================================
+      // 7. RENDER FUNCTIONS
+      // =====================================================================
+
+      // ---- 7a. UPDATE STATS ----
+      function updateStats() {
+        document.getElementById('sv_items').textContent = items.length;
+        document.getElementById('sv_pending').textContent = items.filter(i => !i.done).length;
+        const lowStock = invData.filter(i => (i.closing / i.max) < 0.25).length;
+        document.getElementById('sv_lowstock').textContent = lowStock;
+        // Monthly expense: sum of all items with price (for demo, we use items)
+        const total = items.reduce((s, i) => s + (i.price || 0), 0);
+        document.getElementById('sv_expense').textContent = '₹' + total.toLocaleString('en-IN');
+        // Family items count (just for show)
+        document.getElementById('family_items_main').textContent = items.length + ' ' + getText('family_items');
+        document.getElementById('family_items_home').textContent = Math.floor(items.length / 2) + ' ' + getText(
+        'family_items');
+      }
+
+      // ---- 7b. ALERTS ----
+      function renderAlerts() {
+        const container = document.getElementById('alertsList');
+        const alerts = [];
+        // Low stock alerts
+        invData.forEach(i => {
+          const pct = (i.closing / i.max) * 100;
+          if (pct < 25) {
+            alerts.push({
+              dot: 'red',
+              text: getText('alert_low_stock'),
+              sub: getText('low_stock_msg', i.closing, i.unit)
+            });
+          }
+        });
+        // Expiring (mock)
+        if (invData.some(i => i.cat === 'veg' && i.closing > 0)) {
+          alerts.push({
+            dot: 'orange',
+            text: getText('alert_expiring'),
+            sub: getText('expiring_msg', 'தக்காளி', '3 கிலோ')
+          });
+        }
+        // Budget alert (mock)
+        const total = items.reduce((s, i) => s + (i.price || 0), 0);
+        if (total > 5000) {
+          alerts.push({
+            dot: 'purple',
+            text: getText('alert_budget'),
+            sub: getText('budget_msg', Math.round((total / 9000) * 100))
+          });
+        }
+        // OK stock
+        if (invData.some(i => i.closing > i.max * 0.8)) {
+          alerts.push({
+            dot: 'green',
+            text: getText('alert_ok'),
+            sub: getText('ok_msg', 'அரிசி 22 கிலோ')
+          });
+        }
+        if (alerts.length === 0) {
+          alerts.push({ dot: 'green', text: '✅ எல்லாம் நன்று', sub: 'கவலை இல்லை' });
+        }
+        document.getElementById('alertBadge').textContent = alerts.length;
+        container.innerHTML = alerts.map(a =>
+          `<div class="alert-item"><div class="alert-dot ${a.dot}"></div><div class="alert-text"><div>${a.text}</div><div class="alert-sub">${a.sub}</div></div></div>`
+        ).join('');
+      }
+
+      // ---- 7c. SHOPPING LIST ----
+      function renderShoppingList() {
+        const listEl = document.getElementById('shoppingList');
+        const regEl = document.getElementById('registerView');
+        const empty = document.getElementById('emptyShop');
+        const filtered = shopCatFilter === 'all' ? items : items.filter(i => i.cat === shopCatFilter);
+
+        if (shopView === 'register') {
+          listEl.style.display = 'none';
+          regEl.style.display = 'block';
+          document.getElementById('regDate').textContent = new Date().toLocaleDateString('ta-IN');
+          const total = filtered.reduce((s, i) => s + (i.price || 0), 0);
+          document.getElementById('regTotal').textContent = '₹' + total.toLocaleString('en-IN');
+          document.getElementById('registerBody').innerHTML = filtered.map((it, idx) =>
+            `<tr>
+              <td>${idx+1}</td>
+              <td><b>${lang==='ta'?it.name:it.nameEn}</b></td>
+              <td><span style="font-size:11px;background:var(--green-light);color:var(--green-dark);border-radius:4px;padding:2px 5px">${lang==='ta'?it.cat:it.catEn}</span></td>
+              <td>${it.qty} ${lang==='ta'?it.unit:it.unitEn}</td>
+              <td style="color:var(--green-dark);font-weight:700">${it.price?'₹'+it.price:'-'}</td>
+              <td style="text-align:center"><div class="reg-check ${it.done?'checked':''}" data-id="${it.id}"></div></td>
+            </tr>`
+          ).join('');
+          empty.style.display = filtered.length ? 'none' : 'block';
+          // Attach click events for checkboxes
+          document.querySelectorAll('.reg-check').forEach(el => {
+            el.onclick = function() { toggleItem(parseInt(this.dataset.id)); };
+          });
+          return;
+        }
+
+        listEl.style.display = 'block';
+        regEl.style.display = 'none';
+        if (!filtered.length) {
+          listEl.innerHTML = '';
+          empty.style.display = 'block';
+          return;
+        }
+        empty.style.display = 'none';
+        listEl.innerHTML = filtered.map(it =>
+          `<div class="shopping-item ${it.done?'done':''}">
+            <div class="check-box ${it.done?'checked':''}" data-id="${it.id}"></div>
+            <div class="item-info">
+              <div class="item-name">${lang==='ta'?it.name:it.nameEn}</div>
+              <div class="item-qty">${getText('lbl_qty')}: ${it.qty} ${lang==='ta'?it.unit:it.unitEn}${it.price?' · ₹'+it.price:''}</div>
+            </div>
+            <span class="item-tag ${it.cat==='மளிகை'?'orange':it.cat==='பால் பொருட்கள்'?'blue':it.cat==='பழங்கள்'?'purple':''}">${lang==='ta'?it.cat:it.catEn}</span>
+            <button class="item-del" data-id="${it.id}">🗑</button>
+          </div>`
+        ).join('');
+        // Attach events
+        listEl.querySelectorAll('.check-box').forEach(el => {
+          el.onclick = function() { toggleItem(parseInt(this.dataset.id)); };
+        });
+        listEl.querySelectorAll('.item-del').forEach(el => {
+          el.onclick = function() { deleteItem(parseInt(this.dataset.id)); };
+        });
+        updateStats();
+      }
+
+      function toggleItem(id) {
+        const it = items.find(i => i.id === id);
+        if (it) { it.done = !it.done;
+          saveState();
+          renderShoppingList(); }
+      }
+
+      function deleteItem(id) {
+        showConfirm('Delete this item?', () => {
+          items = items.filter(i => i.id !== id);
+          saveState();
+          renderShoppingList();
+          showToast(getText('toast_deleted'));
+        });
+      }
+
+      function clearDoneItems() {
+        const done = items.filter(i => i.done);
+        if (!done.length) { showToast('No done items to clear'); return; }
+        showConfirm('Clear all done items?', () => {
+          items = items.filter(i => !i.done);
+          saveState();
+          renderShoppingList();
+          showToast(getText('toast_cleared'));
+        });
+      }
+
+      // ---- 7d. INVENTORY ----
+      function renderInventory() {
+        const filtered = invCatFilter === 'all' ? invData : invData.filter(i => i.cat === invCatFilter);
+        const cats = [...new Set(filtered.map(i => i.cat))];
+        const catLabels = { veg: '🥬 காய்கறிகள்', groc: '🛒 மளிகை', fruit: '🍎 பழங்கள்', dairy: '🥛 பால்' };
+        document.getElementById('inventoryList').innerHTML = cats.map(cat => {
+          const itemsCat = filtered.filter(i => i.cat === cat);
+          return `<div class="inv-category">
+            <div class="inv-cat-title">${catLabels[cat]||cat} <span>${itemsCat.length}</span></div>
+            ${itemsCat.map(it => {
+              const pct = Math.round((it.closing / it.max) * 100);
+              const lvl = pct < 30 ? 'low' : pct < 60 ? 'mid' : 'high';
+              return `<div class="inv-item">
+                <div class="inv-item-top">
+                  <span class="inv-name">${lang==='ta'?it.ta:it.en}</span>
+                  <span class="inv-pct ${lvl}">${pct}% · ${it.closing} ${it.unit}</span>
+                </div>
+                <div class="inv-details">
+                  <span>${getText('sm_open')}: <span>${it.opening} ${it.unit}</span></span>
+                  <span>${getText('sm_purchase')}: <span>+${it.purchases}</span></span>
+                  <span>${getText('sm_consumed')}: <span>-${it.consumed}</span></span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill ${lvl}" style="width:${pct}%"></div></div>
+                <div class="inv-actions">
+                  <button class="inv-btn" data-id="${it.id}">📦 ${getText('stock_save')}</button>
+                  <button class="inv-btn" data-add="${it.id}">➕ ${getText('quick_shopping')}</button>
+                  ${pct<30?`<button class="inv-btn red">🚨 ${getText('alert_low_stock')}</button>`:''}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>`;
+        }).join('');
+        // Attach events
+        document.querySelectorAll('.inv-btn[data-id]').forEach(el => {
+          el.onclick = function() { openStockModal(this.dataset.id); };
+        });
+        document.querySelectorAll('.inv-btn[data-add]').forEach(el => {
+          el.onclick = function() { addToShopFromInv(this.dataset.add); };
+        });
+      }
+
+      function addToShopFromInv(id) {
+        const inv = invData.find(i => i.id === id);
+        if (!inv) return;
+        const dbItem = ALL_ITEMS_FLAT.find(i => i.en === inv.en);
+        const newItem = {
+          id: nextId++,
+          name: inv.ta,
+          nameEn: inv.en,
+          cat: dbItem ? dbItem.cat : 'மளிகை',
+          catEn: dbItem ? dbItem.catEn : 'Grocery',
+          qty: 1,
+          unit: inv.unit,
+          unitEn: inv.unit,
+          price: 0,
+          done: false
+        };
+        items.unshift(newItem);
+        saveState();
+        renderShoppingList();
+        showToast(getText('toast_added', inv.ta));
+        updateStats();
+      }
+
+      // ---- 7e. EXPENSE ENTRY ----
+      function renderExpenseEntry() {
+        const shoppable = items.filter(i => !i.done);
+        let total = 0;
+        document.getElementById('expenseEntryList').innerHTML = shoppable.map(it => {
+          total += it.price || 0;
+          return `<div class="expense-entry">
+            <div class="exp-item-name">${lang==='ta'?it.name:it.nameEn}<br><span style="font-size:11px;color:var(--text-muted)">${it.qty} ${it.unit}</span></div>
+            <input class="exp-price-input" type="number" placeholder="₹" value="${it.price||''}" 
+              data-id="${it.id}" min="0" step="0.50">
+          </div>`;
+        }).join('');
+        document.getElementById('expGrandTotal').textContent = '₹' + total.toLocaleString('en-IN');
+        // Attach events
+        document.querySelectorAll('.exp-price-input').forEach(el => {
+          el.oninput = function() { updatePrice(this.dataset.id, this.value); };
+        });
+      }
+
+      function updatePrice(id, val) {
+        const it = items.find(i => i.id === parseInt(id));
+        if (it) {
+          it.price = parseFloat(val) || 0;
+          const total = items.reduce((s, i) => s + (i.price || 0), 0);
+          document.getElementById('expGrandTotal').textContent = '₹' + total.toLocaleString('en-IN');
+          document.getElementById('sv_expense').textContent = '₹' + total.toLocaleString('en-IN');
+          saveState();
+        }
+      }
+
+      function saveExpenses() {
+        // Record expenses in history
+        const now = new Date().toISOString().slice(0, 10);
+        items.forEach(it => {
+          if (it.price > 0) {
+            purchaseHistory.push({
+              date: now,
+              item: lang === 'ta' ? it.name : it.nameEn,
+              qty: it.qty,
+              unit: lang === 'ta' ? it.unit : it.unitEn,
+              price: it.price,
+              category: it.cat
+            });
+          }
+        });
+        // Clear prices after saving
+        items.forEach(it => it.price = 0);
+        saveState();
+        renderExpenseEntry();
+        renderReports();
+        showToast(getText('toast_saved'));
+      }
+
+      // ---- 7f. REPORTS ----
+      function renderReports() {
+        const total = purchaseHistory.reduce((s, p) => s + p.price, 0);
+        document.getElementById('rep_total').textContent = '₹' + total.toLocaleString('en-IN');
+        // Category breakdown
+        const cats = {};
+        purchaseHistory.forEach(p => {
+          const cat = p.category || 'மளிகை';
+          cats[cat] = (cats[cat] || 0) + p.price;
+        });
+        const vegAmt = cats['காய்கறிகள்'] || 0;
+        const grocAmt = cats['மளிகை'] || 0;
+        const fruitAmt = cats['பழங்கள்'] || 0;
+        const totalCat = vegAmt + grocAmt + fruitAmt || 1;
+        const vegPct = Math.round((vegAmt / totalCat) * 100);
+        const grocPct = Math.round((grocAmt / totalCat) * 100);
+        const fruitPct = Math.round((fruitAmt / totalCat) * 100);
+        document.getElementById('pie_veg').textContent = getText('pie_veg').replace('0', vegAmt.toLocaleString()).replace('0%',
+          vegPct + '%');
+        document.getElementById('pie_groc').textContent = getText('pie_groc').replace('0', grocAmt.toLocaleString()).replace(
+          '0%', grocPct + '%');
+        document.getElementById('pie_fruit').textContent = getText('pie_fruit').replace('0', fruitAmt.toLocaleString())
+          .replace('0%', fruitPct + '%');
+        document.getElementById('cat_veg_amt').textContent = '₹' + vegAmt.toLocaleString();
+        document.getElementById('cat_groc_amt').textContent = '₹' + grocAmt.toLocaleString();
+        document.getElementById('cat_fruit_amt').textContent = '₹' + fruitAmt.toLocaleString();
+
+        // Trend chart (mock)
+        const months = ['Apr', 'May', 'Jun'];
+        const values = [6200, 7200, 7800];
+        document.getElementById('trendChart').innerHTML = months.map((m, i) =>
+          `<div class="chart-bar-item">
+            <div class="chart-label">${m}</div>
+            <div class="chart-track"><div class="chart-fill v" style="width:${(values[i]/10000)*100}%"></div></div>
+            <div class="chart-amt">₹${values[i]}</div>
+          </div>`
+        ).join('');
+      }
+
+      // ---- 7g. HISTORY ----
+      function renderHistory() {
+        const container = document.getElementById('historyContainer');
+        // Group by month
+        const groups = {};
+        purchaseHistory.forEach(p => {
+          const month = p.date.slice(0, 7);
+          if (!groups[month]) groups[month] = [];
+          groups[month].push(p);
+        });
+        if (Object.keys(groups).length === 0) {
+          container.innerHTML =
+            '<div class="ai-loading">📭 ' + (lang === 'ta' ? 'இன்னும் வரலாறு இல்லை' : 'No history yet') + '</div>';
+          return;
+        }
+        const sortedMonths = Object.keys(groups).sort().reverse();
+        container.innerHTML = sortedMonths.map(month => {
+          const total = groups[month].reduce((s, p) => s + p.price, 0);
+          const itemsHtml = groups[month].map(p =>
+            `<div class="history-item"><span>${p.item} ${p.qty} ${p.unit}</span><span style="color:var(--green-dark);font-weight:700">₹${p.price}</span></div>`
+          ).join('');
+          return `<div class="history-month">
+            <div class="history-month-header" data-month="${month}">
+              <span>🗓 ${month}</span>
+              <span style="font-size:14px;color:var(--green-dark)">₹${total} ›</span>
+            </div>
+            <div class="history-month-body open" id="hist_${month}">${itemsHtml}</div>
+          </div>`;
+        }).join('');
+        // Toggle expand/collapse
+        container.querySelectorAll('.history-month-header').forEach(el => {
+          el.onclick = function() {
+            const body = this.nextElementSibling;
+            body.classList.toggle('open');
+          };
+        });
+      }
+
+      // ---- 7h. AI ----
+      function loadAI() {
+        // Simulate AI based on inventory
+        const lowItems = invData.filter(i => (i.closing / i.max) < 0.4);
+        const recs = [
+          ...lowItems.map(i => ({ name: i.ta, nameEn: i.en, qty: Math.round(i.max - i.closing), unit: i.unit,
+            reason: getText('alert_low_stock') })),
+          { name: 'அரிசி', nameEn: 'Rice', qty: 10, unit: 'கிலோ', reason: 'மாத முறை' },
+        ].slice(0, 6);
+        aiRecsData = recs;
+        document.getElementById('aiRecs').innerHTML = recs.map(r =>
+          `<div class="ai-suggestion">
+            <span class="ai-tick">✓</span>
+            <div style="flex:1"><div class="ai-item-name">${r.name} / ${r.nameEn}</div>
+            <div style="font-size:11px;color:var(--text-muted)">${r.reason} · ${r.qty} ${r.unit}</div></div>
+          </div>`
+        ).join('');
+        document.getElementById('aiAddAllBtn').style.display = 'flex';
+
+        // Meal planner
+        const meals = [
+          { name: 'சாம்பார் சாதம்', nameEn: 'Sambar Rice', ing: 'தக்காளி, வெங்காயம், பருப்பு, தக்காளி' },
+          { name: 'உருளைக்கிழங்கு வறுவல்', nameEn: 'Potato Fry', ing: 'உருளைக்கிழங்கு, வெங்காயம், மிளகாய்' },
+          { name: 'கேரட் ஹல்வா', nameEn: 'Carrot Halwa', ing: 'கேரட், சர்க்கரை, நெய், பால்' },
+        ];
+        document.getElementById('mealPlan').innerHTML = meals.map(m =>
+          `<div class="meal-card"><div class="meal-name">🍽 ${m.name} / ${m.nameEn}</div><div class="meal-ing">📦 ${m.ing}</div></div>`
+        ).join('');
+
+        // Budget estimate
+        const total = purchaseHistory.reduce((s, p) => s + p.price, 0);
+        const avg = purchaseHistory.length ? Math.round(total / Math.max(1, purchaseHistory.length) * 30) : 8200;
+        document.getElementById('budget_amount').textContent = '₹' + avg.toLocaleString();
+      }
+
+      function addAllAI() {
+        aiRecsData.forEach(r => {
+          const dbItem = ALL_ITEMS_FLAT.find(i => i.en === r.nameEn);
+          items.unshift({
+            id: nextId++,
+            name: r.name,
+            nameEn: r.nameEn,
+            cat: dbItem ? dbItem.cat : 'மளிகை',
+            catEn: dbItem ? dbItem.catEn : 'Grocery',
+            qty: r.qty,
+            unit: r.unit,
+            unitEn: r.unit,
+            price: 0,
+            done: false
+          });
+        });
+        saveState();
+        showToast(getText('toast_ai_added'));
+        switchPage('shopping');
+        updateStats();
+        renderShoppingList();
+      }
+
+      // ---- 7i. VOICE ----
+      function startVoice() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast('🚫 உலாவி குரல் ஆதரவு இல்லை', true); return; }
+        const rec = new SR();
+        rec.lang = lang === 'ta' ? 'ta-IN' : 'en-IN';
+        rec.interimResults = false;
+        document.getElementById('voiceStatus').textContent = '🔴 ' + (lang === 'ta' ? 'கேட்கிறது... பேசவும்' :
+          'Listening... speak now');
+        rec.start();
+        rec.onresult = e => {
+          const transcript = e.results[0][0].transcript;
+          document.getElementById('voiceStatus').textContent = '✅ ' + (lang === 'ta' ? 'கேட்டது: "' : 'Heard: "') +
+            transcript + '"';
+          processVoiceCommand(transcript);
+        };
+        rec.onerror = () => {
+          document.getElementById('voiceStatus').textContent = '❌ ' + (lang === 'ta' ? 'தவறு — மீண்டும் முயற்சிக்கவும்' :
+            'Error — please try again');
+        };
+      }
+
+      function processVoiceCommand(text) {
+        const match = ALL_ITEMS_FLAT.find(i => text.includes(i.ta) || text.toLowerCase().includes(i.en.toLowerCase()));
+        if (match) {
+          const numMatch = text.match(/(\d+)/);
+          const qty = numMatch ? parseInt(numMatch[1]) : 1;
+          items.unshift({
+            id: nextId++,
+            name: match.ta,
+            nameEn: match.en,
+            cat: match.cat,
+            catEn: match.catEn,
+            qty: qty,
+            unit: match.unit,
+            unitEn: match.unit,
+            price: 0,
+            done: false
+          });
+          saveState();
+          showToast(getText('toast_voice', match.ta, qty));
+          updateStats();
+          renderShoppingList();
+        } else {
+          document.getElementById('voiceStatus').textContent = '❓ ' + getText('toast_voice_error');
+        }
+      }
+
+      // ---- 7j. STOCK MODAL ----
+      function openStockModal(id) {
+        const inv = invData.find(i => i.id === id);
+        if (!inv) return;
+        activeStockItemId = id;
+        document.getElementById('stockModalTitle').textContent = '📦 ' + inv.ta + ' ' + getText('stock_title');
+        document.getElementById('sm_open').textContent = inv.opening + ' ' + inv.unit;
+        document.getElementById('sm_open_unit').textContent = inv.unit;
+        document.getElementById('sm_purchase').value = '';
+        document.getElementById('sm_consumed').value = '';
+        document.getElementById('sm_balance').textContent = inv.closing + ' ' + inv.unit;
+        document.getElementById('sm_balance_unit').textContent = inv.unit;
+        document.getElementById('sm_purchase').oninput = calcBalance;
+        document.getElementById('sm_consumed').oninput = calcBalance;
+        document.getElementById('stockModal').classList.add('open');
+      }
+
+      function calcBalance() {
+        const inv = invData.find(i => i.id === activeStockItemId);
+        if (!inv) return;
+        const p = parseFloat(document.getElementById('sm_purchase').value) || 0;
+        const c = parseFloat(document.getElementById('sm_consumed').value) || 0;
+        const bal = Math.max(0, inv.opening + inv.purchases + p - inv.consumed - c);
+        document.getElementById('sm_balance').textContent = bal.toFixed(1) + ' ' + inv.unit;
+      }
+
+      function saveStock() {
+        const inv = invData.find(i => i.id === activeStockItemId);
+        if (!inv) return;
+        const p = parseFloat(document.getElementById('sm_purchase').value) || 0;
+        const c = parseFloat(document.getElementById('sm_consumed').value) || 0;
+        inv.purchases += p;
+        inv.consumed += c;
+        inv.closing = Math.max(0, inv.opening + inv.purchases - inv.consumed);
+        saveState();
+        closeStockModal();
+        renderInventory();
+        showToast(getText('toast_stock_updated'));
+      }
+
+      function closeStockModal() {
+        document.getElementById('stockModal').classList.remove('open');
+        activeStockItemId = null;
+      }
+
+      // ---- 7k. SEARCH ----
+      function onGlobalSearch(val) {
+        const box = document.getElementById('searchResults');
+        if (!val.trim()) { box.style.display = 'none'; return; }
+        const q = val.toLowerCase();
+        // Search in DB and user items
+        const dbMatches = ALL_ITEMS_FLAT.filter(i =>
+          i.ta.includes(val) || i.en.toLowerCase().includes(q)
+        ).slice(0, 6);
+        const userMatches = items.filter(i =>
+          i.name.includes(val) || i.nameEn.toLowerCase().includes(q)
+        ).slice(0, 4);
+        const combined = [...dbMatches, ...userMatches.map(i => ({ ta: i.name, en: i.nameEn, cat: i.cat, catEn: i.catEn,
+          unit: i.unit }))];
+        if (!combined.length) { box.style.display = 'none'; return; }
+        box.innerHTML = combined.map(i =>
+          `<div class="search-result-item" data-ta="${i.ta}" data-en="${i.en}" data-cat="${i.cat}" data-caten="${i.catEn}" data-unit="${i.unit}">
+            <span>${i.ta}</span><span style="color:var(--text-muted);font-size:11px">${i.en}</span>
+            <span class="search-cat-tag">${i.catEn}</span>
+          </div>`
+        ).join('');
+        box.style.display = 'block';
+        box.querySelectorAll('.search-result-item').forEach(el => {
+          el.onclick = function() {
+            const ta = this.dataset.ta;
+            const en = this.dataset.en;
+            const cat = this.dataset.cat;
+            const catEn = this.dataset.caten;
+            const unit = this.dataset.unit;
+            quickAddFromSearch(ta, en, cat, catEn, unit);
+          };
+        });
+      }
+
+      function quickAddFromSearch(ta, en, cat, catEn, unit) {
+        items.unshift({ id: nextId++, name: ta, nameEn: en, cat, catEn, qty: 1, unit, unitEn: unit, price: 0,
+          done: false });
+        saveState();
+        closeSearch();
+        showToast(getText('toast_added', ta));
+        updateStats();
+        renderShoppingList();
+      }
+
+      function closeSearch() {
+        document.getElementById('searchResults').style.display = 'none';
+        document.getElementById('globalSearch').value = '';
+      }
+
+      // ---- 7l. MODAL (Add Item) ----
+      function openModal() {
+        document.getElementById('addModal').classList.add('open');
+        renderItemChips();
+        // Update labels
+        document.getElementById('modalTitle').textContent = getText('modal_title');
+        document.getElementById('quickLabel').textContent = getText('quick_label');
+        document.getElementById('lbl_name').textContent = getText('lbl_name');
+        document.getElementById('lbl_cat').textContent = getText('lbl_cat');
+        document.getElementById('lbl_qty').textContent = getText('lbl_qty');
+        document.getElementById('lbl_unit').textContent = getText('lbl_unit');
+        document.getElementById('lbl_price').textContent = getText('lbl_price');
+        document.getElementById('lbl_shop').textContent = getText('lbl_shop');
+        document.getElementById('lbl_notes').textContent = getText('lbl_notes');
+        document.getElementById('saveBtn').textContent = getText('save_btn');
+        document.getElementById('btn_cancel').textContent = getText('cancel_btn');
+      }
+
+      function closeModal() {
+        document.getElementById('addModal').classList.remove('open');
+        ['inp_name', 'inp_qty', 'inp_notes', 'inp_price'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('inp_cat').selectedIndex = 0;
+        document.getElementById('inp_unit').selectedIndex = 0;
+        document.getElementById('inp_shop').selectedIndex = 0;
+      }
+
+      function renderItemChips() {
+        const dbCat = quickItemCat === 'all' ? ALL_ITEMS_FLAT : ITEM_DB[quickItemCat] || [];
+        document.getElementById('itemChips').innerHTML = dbCat.map(it =>
+          `<button class="item-chip" data-ta="${it.ta}" data-en="${it.en}" data-cat="${it.cat}" data-caten="${it.catEn}" data-unit="${it.unit}">${it.ta}</button>`
+        ).join('');
+        document.querySelectorAll('.item-chip').forEach(el => {
+          el.onclick = function() {
+            selectDBItem(
+              this.dataset.ta,
+              this.dataset.en,
+              this.dataset.cat,
+              this.dataset.caten,
+              this.dataset.unit
+            );
+          };
+        });
+      }
+
+      function selectDBItem(ta, en, cat, catEn, unit) {
+        document.getElementById('inp_name').value = ta;
+        document.getElementById('inp_cat').value = cat;
+        const unitMap = { 'கிலோ': 'கிலோ', 'லிட்டர்': 'லிட்டர்', 'எண்ணிக்கை': 'எண்ணிக்கை', 'கிராம்': 'கிராம்',
+        'பாக்கெட்': 'பாக்கெட்' };
+        document.getElementById('inp_unit').value = unitMap[unit] || unit;
+      }
+
+      function saveItem() {
+        const name = document.getElementById('inp_name').value.trim();
+        if (!name) { showToast('Please enter item name', true); return; }
+        // Check duplicate in current shopping list
+        if (items.some(i => i.name === name || i.nameEn === name)) {
+          showToast('Item already exists in list!', true);
+          return;
+        }
+        const qty = parseFloat(document.getElementById('inp_qty').value) || 1;
+        if (qty <= 0) { showToast('Quantity must be > 0', true); return; }
+        const cat = document.getElementById('inp_cat').value;
+        const unit = document.getElementById('inp_unit').value;
+        const price = parseFloat(document.getElementById('inp_price').value) || 0;
+        const catEnMap = { 'காய்கறிகள்': 'Vegetables', 'மளிகை': 'Grocery', 'பழங்கள்': 'Fruits', 'பால் பொருட்கள்': 'Dairy' };
+        const unitEnMap = { 'கிலோ': 'Kg', 'லிட்டர்': 'L', 'எண்ணிக்கை': 'Nos', 'கிராம்': 'g', 'பாக்கெட்': 'Pkt' };
+        items.unshift({
+          id: nextId++,
+          name,
+          nameEn: name,
+          cat,
+          catEn: catEnMap[cat] || cat,
+          qty,
+          unit,
+          unitEn: unitEnMap[unit] || unit,
+          price,
+          done: false
+        });
+        saveState();
+        closeModal();
+        showToast(getText('toast_added', name));
+        updateStats();
+        if (document.getElementById('page-shopping').classList.contains('active')) renderShoppingList();
+      }
+
+      // =====================================================================
+      // 8. PAGE SWITCHING
+      // =====================================================================
+      function switchPage(page) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        const el = document.getElementById('page-' + page);
+        if (el) el.classList.add('active');
+        const navMap = {
+          home: 'nav_home',
+          shopping: 'nav_shopping',
+          inventory: 'nav_inventory',
+          reports: 'nav_reports',
+          settings: 'nav_settings',
+          ai: 'nav_reports',
+          history: 'nav_reports',
+          expense: 'nav_shopping'
+        };
+        const nav = document.getElementById(navMap[page]);
+        if (nav) nav.classList.add('active');
+        // Refresh content
+        if (page === 'shopping') renderShoppingList();
+        if (page === 'inventory') renderInventory();
+        if (page === 'expense') renderExpenseEntry();
+        if (page === 'reports') renderReports();
+        if (page === 'history') renderHistory();
+        if (page === 'ai') loadAI();
+        window.scrollTo(0, 0);
+        closeSearch();
+      }
+
+      // =====================================================================
+      // 9. PRINT / EXPORT / IMPORT
+      // =====================================================================
+      function printList() {
+        document.getElementById('printDate').textContent = 'தேதி: ' + new Date().toLocaleDateString('ta-IN');
+        const total = items.reduce((s, i) => s + (i.price || 0), 0);
+        document.getElementById('printTotal').textContent = '₹' + total.toLocaleString('en-IN');
+        document.getElementById('printBody').innerHTML = items.map((it, idx) =>
+          `<tr>
+            <td>${idx+1}</td>
+            <td>${it.name} / ${it.nameEn}</td>
+            <td>${it.cat} / ${it.catEn}</td>
+            <td>${it.qty}</td>
+            <td>${it.unit}</td>
+            <td>${it.price?'₹'+it.price:'-'}</td>
+            <td style="text-align:center">${it.done?'✓':'□'}</td>
+          </tr>`
+        ).join('');
+        window.print();
+      }
+
+      function exportExcel() {
+        const headers = ['#', 'பொருள்', 'Item', 'வகை', 'Category', 'அளவு', 'அலகு', 'விலை ₹', 'வாங்கியது'];
+        const rows = items.map((it, idx) => [idx + 1, it.name, it.nameEn, it.cat, it.catEn, it.qty, it.unit, it.price || '',
+          it.done ? '✓' : '□'
+        ]);
+        let csv = '\ufeff' + [headers, ...rows].map(r => r.map(c => '"' + String(c) + '"').join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'grocery_list_' + new Date().toLocaleDateString('en-IN').replace(/\//g, '-') + '.csv';
+        a.click();
+        showToast(getText('toast_export'));
+      }
+
+      function shareList() {
+        const text = '🥬 ' + (lang === 'ta' ? 'வேண்டியவை பட்டியல்' : 'Shopping List') + '\n\n' +
+          items.map((it, idx) => `${idx+1}. ${it.name} / ${it.nameEn} — ${it.qty} ${it.unit}${it.price?' (₹'+it.price+')':''}`)
+          .join('\n') +
+          '\n\n— Smart Grocery Manager v2';
+        if (navigator.share) navigator.share({ title: 'Shopping List', text });
+        else navigator.clipboard.writeText(text).then(() => showToast(getText('toast_copied')));
+      }
+
+      function exportData() {
+        const data = { items, invData, nextId, expenseHistory, purchaseHistory };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'grocery_data_backup.json';
+        a.click();
+        showToast('✅ Data exported');
+      }
+
+      function importData() {
+        document.getElementById('importFileInput').click();
+      }
+
+      function handleImportFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (data.items && data.invData) {
+              items = data.items || [];
+              invData = data.invData || [];
+              nextId = data.nextId || 1;
+              expenseHistory = data.expenseHistory || [];
+              purchaseHistory = data.purchaseHistory || [];
+              saveState();
+              renderAll();
+              showToast(getText('toast_import_success'));
+            } else {
+              showToast(getText('toast_import_error'), true);
+            }
+          } catch (err) {
+            showToast(getText('toast_import_error'), true);
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      }
+
+      function resetAllData() {
+        showConfirm(getText('toast_reset_confirm'), () => {
+          localStorage.removeItem('groceryData');
+          items = [];
+          invData = [];
+          nextId = 1;
+          expenseHistory = [];
+          purchaseHistory = [];
+          initDefaultData();
+          renderAll();
+          showToast('🔄 Data reset');
+        });
+      }
+
+      // =====================================================================
+      // 10. LANGUAGE & DARK MODE
+      // =====================================================================
+      function toggleLang() {
+        lang = lang === 'ta' ? 'en' : 'ta';
+        document.getElementById('langBtn').textContent = lang === 'ta' ? 'English' : 'தமிழ்';
+        renderAll();
+      }
+
+      function toggleDark() {
+        isDark = !isDark;
+        document.body.classList.toggle('dark', isDark);
+        document.getElementById('darkBtn').textContent = isDark ? '☀️' : '🌙';
+        document.getElementById('darkToggle').classList.toggle('on', isDark);
+        localStorage.setItem('darkMode', isDark ? 'true' : 'false');
+      }
+
+      // =====================================================================
+      // 11. SETTINGS TOGGLES
+      // =====================================================================
+      function toggleSetting(el) {
+        const toggle = el.querySelector('.toggle');
+        if (toggle) toggle.classList.toggle('on');
+      }
+
+      // =====================================================================
+      // 12. RENDER ALL (for language/dark mode changes)
+      // =====================================================================
+      function renderAll() {
+        // Update all static text
+        document.getElementById('appTitle').textContent = getText('appTitle');
+        document.getElementById('appSub').textContent = getText('appSub');
+        document.getElementById('welcomeText').textContent = getText('welcome');
+        document.querySelector('.welcome-name').textContent = getText('familyName');
+        document.getElementById('globalSearch').placeholder = getText('searchPlaceholder');
+        document.getElementById('stat_items_label').textContent = getText('stat_items');
+        document.getElementById('stat_lowstock_label').textContent = getText('stat_lowstock');
+        document.getElementById('stat_pending_label').textContent = getText('stat_pending');
+        document.getElementById('stat_expense_label').textContent = getText('stat_expense');
+
+        document.querySelector('#home_alerts_title .badge').textContent = document.getElementById('alertBadge')
+        .textContent;
+        document.getElementById('home_alerts_title').innerHTML = getText('home_alerts') + ' <span class="badge" id="alertBadge">' +
+          document.getElementById('alertBadge').textContent + '</span>';
+        document.getElementById('home_quick_title').textContent = getText('home_quick');
+        document.getElementById('quick_shopping').textContent = getText('quick_shopping');
+        document.getElementById('quick_inventory').textContent = getText('quick_inventory');
+        document.getElementById('quick_expense').textContent = getText('quick_expense');
+        document.getElementById('quick_reports').textContent = getText('quick_reports');
+        document.getElementById('quick_ai').textContent = getText('quick_ai');
+        document.getElementById('quick_history').textContent = getText('quick_history');
+        document.getElementById('home_family_title').textContent = getText('home_family');
+        document.getElementById('family_role_main').textContent = getText('family_main');
+        document.getElementById('family_role_home').textContent = getText('family_home');
+        document.getElementById('home_suppliers_title').textContent = getText('home_suppliers');
+        document.getElementById('sup_info_ksb').textContent = getText('sup_ksb');
+        document.getElementById('sup_info_dmart').textContent = getText('sup_dmart');
+        document.getElementById('sup_info_a1').textContent = getText('sup_a1');
+        document.getElementById('sup_tag_primary').textContent = getText('sup_primary');
+        document.getElementById('sup_tag_monthly').textContent = getText('sup_monthly');
+        document.getElementById('sup_tag_daily').textContent = getText('sup_daily');
+
+        document.getElementById('shopping_title').textContent = getText('shopping_title');
+        document.getElementById('vt_list').textContent = getText('view_list');
+        document.getElementById('vt_reg').textContent = getText('view_register');
+        document.querySelectorAll('#shopCatFilter .cat-chip').forEach(el => {
+          const txt = el.dataset.cat;
+          if (txt === 'all') el.textContent = getText('cat_all');
+          else if (txt === 'காய்கறிகள்') el.textContent = getText('cat_veg');
+          else if (txt === 'மளிகை') el.textContent = getText('cat_groc');
+          else if (txt === 'பழங்கள்') el.textContent = getText('cat_fruit');
+          else if (txt === 'பால் பொருட்கள்') el.textContent = getText('cat_dairy');
+        });
+        document.getElementById('printBtn').textContent = getText('print_btn');
+        document.getElementById('excelBtn').textContent = getText('excel_btn');
+        document.getElementById('shareBtn').textContent = getText('share_btn');
+        document.getElementById('clearDoneBtn').textContent = getText('clear_done');
+        document.getElementById('emptyShopMsg').innerHTML = getText('empty_shop');
+        document.getElementById('regTotalLabel').textContent = getText('reg_total');
+
+        document.getElementById('inventory_title').textContent = getText('inventory_title');
+        document.querySelectorAll('#page-inventory .cat-filter .cat-chip').forEach(el => {
+          const txt = el.dataset.cat;
+          if (txt === 'all') el.textContent = getText('cat_all');
+          else if (txt === 'veg') el.textContent = getText('cat_veg');
+          else if (txt === 'groc') el.textContent = getText('cat_groc');
+          else if (txt === 'fruit') el.textContent = getText('cat_fruit');
+          else if (txt === 'dairy') el.textContent = getText('cat_dairy');
+        });
+
+        document.getElementById('expense_title').textContent = getText('expense_title');
+        document.getElementById('expTotalLabel').textContent = getText('exp_total');
+        document.getElementById('saveExpensesBtn').innerHTML = getText('save_expenses');
+
+        document.getElementById('reports_title').textContent = getText('reports_title');
+        document.getElementById('rep_month_label').textContent = getText('rep_month');
+        document.getElementById('rep_sub').textContent = getText('rep_sub');
+        document.getElementById('pie_veg').textContent = getText('pie_veg');
+        document.getElementById('pie_groc').textContent = getText('pie_groc');
+        document.getElementById('pie_fruit').textContent = getText('pie_fruit');
+        document.getElementById('cat_veg').textContent = getText('cat_veg');
+        document.getElementById('cat_groc').textContent = getText('cat_groc');
+        document.getElementById('cat_fruit').textContent = getText('cat_fruit');
+        document.getElementById('trend_title').textContent = getText('trend_title');
+        document.getElementById('historyFromReportsBtn').textContent = getText('history_from_reports');
+
+        document.getElementById('history_title').textContent = getText('history_title');
+
+        document.getElementById('ai_title').textContent = getText('ai_title');
+        document.getElementById('ai_sub').textContent = getText('ai_sub');
+        document.getElementById('voice_title').textContent = getText('voice_title');
+        document.getElementById('voiceBtn').textContent = getText('voice_btn');
+        document.getElementById('voiceStatus').textContent = getText('voice_status');
+        document.getElementById('ai_recs_title').textContent = getText('ai_recs_title');
+        document.getElementById('aiAddAllBtn').innerHTML = getText('ai_add_all');
+        document.getElementById('meal_title').textContent = getText('meal_title');
+        document.getElementById('budget_title').textContent = getText('budget_title');
+        document.getElementById('budget_label').textContent = getText('budget_label');
+        document.getElementById('budget_sub').textContent = getText('budget_sub');
+
+        document.getElementById('settings_title').textContent = getText('settings_title');
+        document.getElementById('set_notif').textContent = getText('set_notif');
+        document.getElementById('set_dark').textContent = getText('set_dark');
+        document.getElementById('set_weekly').textContent = getText('set_weekly');
+        document.querySelector('#set_account_title').textContent = getText('set_account');
+        document.getElementById('set_profile').textContent = getText('set_profile');
+        document.getElementById('set_family').textContent = getText('set_family');
+        document.getElementById('set_suppliers').textContent = getText('set_suppliers');
+        document.getElementById('set_export').textContent = getText('set_export');
+        document.getElementById('set_import').textContent = getText('set_import');
+        document.getElementById('set_reset').textContent = getText('set_reset');
+        document.getElementById('set_print').textContent = getText('set_print');
+        document.getElementById('set_feedback').textContent = getText('set_feedback');
+
+        document.getElementById('fabText').textContent = getText('fab_text');
+        document.querySelector('#nav_home span:last-child').textContent = getText('nav_home');
+        document.querySelector('#nav_shopping span:last-child').textContent = getText('nav_shopping');
+        document.querySelector('#nav_inventory span:last-child').textContent = getText('nav_inventory');
+        document.querySelector('#nav_reports span:last-child').textContent = getText('nav_reports');
+        document.querySelector('#nav_settings span:last-child').textContent = getText('nav_settings');
+
+        // Re-render dynamic content
+        renderShoppingList();
+        renderInventory();
+        renderExpenseEntry();
+        renderReports();
+        renderHistory();
+        renderAlerts();
+        updateStats();
+        // Update modal labels if open
+        if (document.getElementById('addModal').classList.contains('open')) {
+          document.getElementById('modalTitle').textContent = getText('modal_title');
+          document.getElementById('quickLabel').textContent = getText('quick_label');
+          document.getElementById('lbl_name').textContent = getText('lbl_name');
+          document.getElementById('lbl_cat').textContent = getText('lbl_cat');
+          document.getElementById('lbl_qty').textContent = getText('lbl_qty');
+          document.getElementById('lbl_unit').textContent = getText('lbl_unit');
+          document.getElementById('lbl_price').textContent = getText('lbl_price');
+          document.getElementById('lbl_shop').textContent = getText('lbl_shop');
+          document.getElementById('lbl_notes').textContent = getText('lbl_notes');
+          document.getElementById('saveBtn').textContent = getText('save_btn');
+          document.getElementById('btn_cancel').textContent = getText('cancel_btn');
+        }
+        // Stock modal labels
+        document.getElementById('sm_open_label').textContent = getText('sm_open');
+        document.getElementById('sm_purchase_label').textContent = getText('sm_purchase');
+        document.getElementById('sm_consumed_label').textContent = getText('sm_consumed');
+        document.getElementById('sm_balance_label').textContent = getText('sm_balance');
+        document.getElementById('stockSaveBtn').textContent = getText('stock_save');
+        document.getElementById('stockCancelBtn').textContent = getText('stock_cancel');
+      }
+
+      // =====================================================================
+      // 13. INITIALIZATION
+      // =====================================================================
+      function init() {
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+          isDark = true;
+          document.body.classList.add('dark');
+          document.getElementById('darkBtn').textContent = '☀️';
+          document.getElementById('darkToggle').classList.add('on');
+        }
+
+        // Load data
+        if (!loadState()) {
+          initDefaultData();
+        } else {
+          // Ensure data integrity
+          invData.forEach(i => {
+            if (i.opening === undefined) i.opening = i.closing || 0;
+            if (i.purchases === undefined) i.purchases = 0;
+            if (i.consumed === undefined) i.consumed = 0;
+          });
+        }
+
+        // Set initial language
+        document.getElementById('langBtn').textContent = lang === 'ta' ? 'English' : 'தமிழ்';
+
+        // Render all
+        renderAll();
+
+        // ---- Event Listeners ----
+        // Language
+        document.getElementById('langBtn').addEventListener('click', toggleLang);
+
+        // Dark mode
+        document.getElementById('darkBtn').addEventListener('click', toggleDark);
+        document.getElementById('darkSetting').addEventListener('click', toggleDark);
+
+        // Page switching (nav)
+        document.querySelectorAll('.nav-item').forEach(el => {
+          el.addEventListener('click', function() {
+            switchPage(this.dataset.page);
+          });
+        });
+
+        // Quick action buttons (home)
+        document.querySelectorAll('.quick-btn').forEach(el => {
+          el.addEventListener('click', function() {
+            switchPage(this.dataset.page);
+          });
+        });
+
+        // Shopping view toggle
+        document.querySelectorAll('.vt-btn').forEach(el => {
+          el.addEventListener('click', function() {
+            shopView = this.dataset.view;
+            document.querySelectorAll('.vt-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            renderShoppingList();
+          });
+        });
+
+        // Shopping category filter
+        document.querySelectorAll('#shopCatFilter .cat-chip').forEach(el => {
+          el.addEventListener('click', function() {
+            shopCatFilter = this.dataset.cat;
+            document.querySelectorAll('#shopCatFilter .cat-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            renderShoppingList();
+          });
+        });
+
+        // Inventory category filter
+        document.querySelectorAll('#page-inventory .cat-filter .cat-chip').forEach(el => {
+          el.addEventListener('click', function() {
+            invCatFilter = this.dataset.cat;
+            document.querySelectorAll('#page-inventory .cat-filter .cat-chip').forEach(c => c.classList.remove(
+              'active'));
+            this.classList.add('active');
+            renderInventory();
+          });
+        });
+
+        // Quick category buttons in modal
+        document.querySelectorAll('#quickCatBtns .cat-chip').forEach(el => {
+          el.addEventListener('click', function() {
+            quickItemCat = this.dataset.cat;
+            document.querySelectorAll('#quickCatBtns .cat-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            renderItemChips();
+          });
+        });
+
+        // FAB
+        document.getElementById('fabBtn').addEventListener('click', openModal);
+
+        // Modal
+        document.getElementById('saveBtn').addEventListener('click', saveItem);
+        document.getElementById('btn_cancel').addEventListener('click', closeModal);
+        document.getElementById('addModal').addEventListener('click', function(e) {
+          if (e.target === this) closeModal();
+        });
+
+        // Stock modal
+        document.getElementById('stockSaveBtn').addEventListener('click', saveStock);
+        document.getElementById('stockCancelBtn').addEventListener('click', closeStockModal);
+        document.getElementById('stockModal').addEventListener('click', function(e) {
+          if (e.target === this) closeStockModal();
+        });
+
+        // Search
+        document.getElementById('globalSearch').addEventListener('input', function() {
+          onGlobalSearch(this.value);
+        });
+        document.addEventListener('click', function(e) {
+          if (!e.target.closest('.search-bar') && !e.target.closest('.search-results')) closeSearch();
+        });
+
+        // Actions
+        document.getElementById('printBtn').addEventListener('click', printList);
+        document.getElementById('excelBtn').addEventListener('click', exportExcel);
+        document.getElementById('shareBtn').addEventListener('click', shareList);
+        document.getElementById('clearDoneBtn').addEventListener('click', clearDoneItems);
+        document.getElementById('saveExpensesBtn').addEventListener('click', saveExpenses);
+        document.getElementById('aiAddAllBtn').addEventListener('click', addAllAI);
+        document.getElementById('voiceBtn').addEventListener('click', startVoice);
+
+        // Reports -> History
+        document.getElementById('historyFromReportsBtn').addEventListener('click', function() {
+          switchPage('history');
+        });
+
+        // Settings
+        document.getElementById('notifSetting').addEventListener('click', function() { toggleSetting(this); });
+        document.getElementById('weeklySetting').addEventListener('click', function() { toggleSetting(this); });
+        document.getElementById('exportDataBtn').addEventListener('click', exportData);
+        document.getElementById('importDataBtn').addEventListener('click', importData);
+        document.getElementById('importFileInput').addEventListener('change', handleImportFile);
+        document.getElementById('resetDataBtn').addEventListener('click', resetAllData);
+
+        // Keyboard shortcuts: Escape to close modals
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') {
+            if (document.getElementById('addModal').classList.contains('open')) closeModal();
+            if (document.getElementById('stockModal').classList.contains('open')) closeStockModal();
+            if (document.getElementById('confirmOverlay').classList.contains('open')) {
+              document.getElementById('confirmOverlay').classList.remove('open');
+            }
+          }
+        });
+
+        // Auto-save on any change? We already save in each action.
+        // Also save periodically
+        setInterval(saveState, 30000); // auto-save every 30s
+
+        console.log('Smart Grocery Manager v2 initialized.');
+      }
+
+      // Expose some functions globally for inline onclick (if any)
+      window.switchPage = switchPage;
+      window.openModal = openModal;
+      window.closeModal = closeModal;
+      window.toggleLang = toggleLang;
+      window.toggleDark = toggleDark;
+      window.toggleSetting = toggleSetting;
+      window.printList = printList;
+      window.exportExcel = exportExcel;
+      window.shareList = shareList;
+      window.clearDoneItems = clearDoneItems;
+      window.saveExpenses = saveExpenses;
+      window.addAllAI = addAllAI;
+      window.startVoice = startVoice;
+      window.openStockModal = openStockModal;
+      window.closeStockModal = closeStockModal;
+      window.saveStock = saveStock;
+      window.onGlobalSearch = onGlobalSearch;
+      window.quickAddFromSearch = quickAddFromSearch;
+      window.selectDBItem = selectDBItem;
+      window.renderItemChips = renderItemChips;
+      window.saveItem = saveItem;
+      window.filterQuickItems = function(cat) {
+        quickItemCat = cat;
+        document.querySelectorAll('#quickCatBtns .cat-chip').forEach(c => c.classList.remove('active'));
+        document.getElementById('qcat_' + cat)?.classList.add('active');
+        renderItemChips();
+      };
+      window.addToShopFromInv = addToShopFromInv;
+
+      // Start
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
